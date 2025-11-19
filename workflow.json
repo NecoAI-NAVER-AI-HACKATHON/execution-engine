@@ -131,7 +131,7 @@
 			],
 			"parameters": {
 				"system": "You are an image analysis assistant.",
-				"prompt": "Point out team is responsible for this feedback type, {{teams_data}}, {{image}}. Provide structured output in JSON format: 'feedback_type' (string), 'feedback_name' (string), 'description' (string), 'team' (string), 'team_email' (string). Format: {\"feedback_type\": \"...\", \"feedback_name\": \"...\", \"description\": \"...\", \"team\": \"...\", \"team_email\": \"...\"}. If no team is responsible, return 'Product Management' team.",
+				"prompt": "Point out team is responsible for this feedback type, {{teams_data}. Provide structured output in JSON format: 'feedback_type' (string), 'feedback_name' (string), 'description' (string), 'team' (string), 'team_email' (string). Format: {\"feedback_type\": \"...\", \"feedback_name\": \"...\", \"description\": \"...\", \"team\": \"...\", \"team_email\": \"...\"}. If no team is responsible, return 'Product Management' team.",
 				"url": "https://clovastudio.stream.ntruss.com/v3/chat-completions/HCX-005",
 				"method": "POST",
 				"injected-data": {
@@ -241,20 +241,31 @@
 			"inputSchema": {
 				"type": "object",
 				"properties": {
-					"feedback_type": {
+					"chosen": {
 						"type": "string"
 					},
-					"feedback_name": {
-						"type": "string"
+					"condition_result": {
+						"type": "boolean"
 					},
-					"description": {
-						"type": "string"
-					},
-					"team": {
-						"type": "string"
-					},
-					"team_email": {
-						"type": "string"
+					"passed_result": {
+						"type": "object",
+						"properties": {
+							"feedback_type": {
+								"type": "string"
+							},
+							"feedback_name": {
+								"type": "string"
+							},
+							"description": {
+								"type": "string"
+							},
+							"team": {
+								"type": "string"
+							},
+							"team_email": {
+								"type": "string"
+							}
+						}
 					}
 				}
 			},
@@ -371,79 +382,6 @@
 			}
 		},
 		{
-			"name": "SaveToDB",
-			"type": "output",
-			"subtype": "database_write",
-			"position": [
-				1100,
-				200
-			],
-			"parameters": {
-				"database": {
-					"type": "string"
-				},
-				"table": {
-					"type": "string"
-				},
-				"fields": {
-					"image": {
-						"type": "string"
-					},
-					"problem": {
-						"type": "string"
-					},
-					"team": {
-						"type": "string"
-					},
-					"date": {
-						"type": "string"
-					},
-					"client_email": {
-						"type": "string"
-					}
-				},
-				"credentials": {
-					"type": "object",
-					"properties": {
-						"API_KEY": {
-							"type": "string"
-						},
-						"API_SECRET": {
-							"type": "string"
-						}
-					}
-				}
-			},
-			"inputSchema": {
-				"type": "object",
-				"properties": {
-					"image": {
-						"type": "string"
-					},
-					"problem": {
-						"type": "string"
-					},
-					"team": {
-						"type": "string"
-					},
-					"date": {
-						"type": "string"
-					},
-					"client_email": {
-						"type": "string"
-					}
-				}
-			},
-			"outputSchema": {
-				"type": "object",
-				"properties": {
-					"status": {
-						"type": "string"
-					}
-				}
-			}
-		},
-		{
 			"name": "TeamEMail",
 			"type": "output",
 			"subtype": "mail-writer",
@@ -453,9 +391,10 @@
 			],
 			"parameters": {
 				"to": "{{json.team_email}}",
-				"subject": "User's feedback {{json.item}}",
+				"subject": "User's feedback {{json.feedback_name}} requires your attention",
 				"body": {
-					"type": "string"
+					"type": "string",
+					"content": "Dear Team,\n\nYou have received new feedback regarding the item: {{json.feedback_name}}.\n\nProblem: {{json.problem}}\nSolution: {{json.solution}}\nDate: {{json.date}}\n\nPlease take the necessary actions.\n\nBest regards,\nCustomer Service AI Assistant"
 				}
 			},
 			"inputSchema": {
@@ -497,17 +436,16 @@
 			],
 			"parameters": {
 				"to": "{{json.client_email}}",
-				"subject": {
-					"type": "string"
-				},
+				"subject": "Thank you for your feedback on {{json.feedback_name}}",
 				"body": {
-					"type": "string"
+					"type": "string",
+					"content": "Dear Customer,\n\nThank you for your valuable feedback regarding the item: {{json.feedback_name}}.\n\nWe have identified the following issue: {{json.problem}}\n\nOur proposed solution is: {{json.solution}}\n\nWe appreciate your input and are committed to improving our services.\n\nBest regards,\nCustomer Service Team"
 				}
 			},
 			"inputSchema": {
 				"type": "object",
 				"properties": {
-					"item": {
+					"feedback_name": {
 						"type": "string"
 					},
 					"problem": {
@@ -566,6 +504,11 @@
 						"sourceNode": "SplitInBatches",
 						"targetNode": "NaverTextAnalyze",
 						"inputIndex": 0
+					},
+					{
+						"sourceNode": "SplitInBatches",
+						"targetNode": "MergeData",
+						"inputIndex": 0
 					}
 				]
 			]
@@ -614,13 +557,6 @@
 		},
 		{
 			"main": [
-				[
-					{
-						"sourceNode": "MergeData",
-						"targetNode": "SaveToDB",
-						"inputIndex": 0
-					}
-				],
 				[
 					{
 						"sourceNode": "MergeData",

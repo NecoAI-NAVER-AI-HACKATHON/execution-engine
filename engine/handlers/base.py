@@ -267,14 +267,13 @@ async def handler_if(job: Dict[str, Any]) -> Dict[str, Any]:
     #         raise ValueError("If node missing condition")
     # evaluate cond_expr with ctx
     try:
-        ok, cond_expr = evaluate_rule(rule, prev_result)
+        ok, _ = evaluate_rule(rule, prev_result)
     except Exception as e:
         raise RuntimeError(f"Condition evaluation error: {e}")
     chosen = payload.get("trueNodeName") if ok else payload.get("falseNodeName")
     return {
         "chosen": chosen,
         "condition_result": ok,
-        "cond_expr": cond_expr,
         "passed_result": prev_result,
     }
 
