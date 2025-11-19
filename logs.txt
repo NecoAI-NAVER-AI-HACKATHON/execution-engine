@@ -1,0 +1,125 @@
+2025-11-19 01:56:04,797 [INFO] Loading workflow from workflow.json
+2025-11-19 01:56:04,798 [INFO] Loaded workflow 'Daily Feedback Batch Processor' with 10 nodes
+2025-11-19 01:56:04,800 [INFO] Worker starting main loop
+
+Handler result (instance_id: 87ffd68b-42b0-4273-9aa3-dccaf9d266b3, job_id: 636ea211-f919-4ffa-be06-2567a44f3efe): {'triggered': True, 'payload': {'trigger': 'manual', 'timestamp': '2025-11-18T18:56:27.054576+00:00', 'mode': {'mode': 'daily', 'dailyTime': '12:00:00'}, 'timezone': 'Asia/Ho_Chi_Minh', 'inputSchema': {}, 'outputSchema': {'type': 'object', 'properties': {'timestamp': {'type': 'string'}, 'nextRunTime': {'type': 'string'}, 'runCount': {'type': 'number'}}}}}
+Node DailyTrigger job 636ea211-f919-4ffa-be06-2567a44f3efe is merge node: False
+Downstreams: ['ExcelReader'] for job 636ea211-f919-4ffa-be06-2567a44f3efe        
+2025-11-19 01:56:48,216 [INFO] Enqueued job 18fa2ca3-54aa-423b-984f-224dcfb177c0 -> ExcelReader (exec_id=024d0b8c-1852-4d71-beaf-76df502b4e4f)
+
+Handler DataTransform invoked
+Handler Excel Read invoked
+Handler result (instance_id: 87ffd68b-42b0-4273-9aa3-dccaf9d266b3, job_id: 18fa2ca3-54aa-423b-984f-224dcfb177c0): [{'client_email': 'alice.nguyen@example.com', 'image': 'https://www.notta.ai/pictures/ai-text-summarizer-02.png', 'feedback': 'The AI-generated summaries are accurate but sometimes too brief.', 'date': '2025-11-01T00:00:00'}, {'client_email': 'bao.tran@example.com', 'image': 'https://www.linguise.com/wp-content/uploads/2025/07/FI_Is-Papago-safe-to-use-A-deep-dive-into-the-app_s-security-and-privacy-2048x853.png', 'feedback': 'Excellent translation quality! Works great with Papago API.', 'date': '2025-11-02T00:00:00'}]
+Node ExcelReader job 18fa2ca3-54aa-423b-984f-224dcfb177c0 is merge node: False
+Downstreams: ['SplitInBatches'] for job 18fa2ca3-54aa-423b-984f-224dcfb177c0     
+2025-11-19 01:57:09,634 [INFO] Enqueued job 091644d9-774c-4c16-8365-950bc4310ae3 -> SplitInBatches (exec_id=79a0de86-b6ad-43cf-809e-227ea63790c0)
+
+Handler DataTransform invoked
+Handler DataTransform Split invoked
+Handler result (instance_id: 87ffd68b-42b0-4273-9aa3-dccaf9d266b3, job_id: 091644d9-774c-4c16-8365-950bc4310ae3): {'children': [{'client_email': 'alice.nguyen@example.com', 'image': 'https://www.notta.ai/pictures/ai-text-summarizer-02.png', 'feedback': 'The AI-generated summaries are accurate but sometimes too brief.', 'date': '2025-11-01T00:00:00'}, {'client_email': 'bao.tran@example.com', 'image': 'https://www.linguise.com/wp-content/uploads/2025/07/FI_Is-Papago-safe-to-use-A-deep-dive-into-the-app_s-security-and-privacy-2048x853.png', 'feedback': 'Excellent translation quality! Works great with Papago API.', 'date': '2025-11-02T00:00:00'}]}
+Node SplitInBatches job 091644d9-774c-4c16-8365-950bc4310ae3 is merge node: False
+Downstreams: ['NaverImageAnalyze', 'NaverTextAnalyze'] for job 091644d9-774c-4c16-8365-950bc4310ae3
+Index of child: 0
+Enqueuing child 0 for node SplitInBatches to target NaverImageAnalyze
+2025-11-19 01:57:09,644 [INFO] Enqueued job a18107b9-ea6b-4f25-a9e7-2593496332f6 -> NaverImageAnalyze (exec_id=e4dc65dc-5b44-42bf-92b1-c962139d9e3a)
+Enqueuing child 0 for node SplitInBatches to target NaverTextAnalyze
+
+Handler CallAPI invoked
+Handler CallAPI Image Analyze invoked
+Analyzing image from path: https://www.notta.ai/pictures/ai-text-summarizer-02.png
+2025-11-19 01:57:09,647 [INFO] Enqueued job 65b2a33a-8132-43bd-8870-690abe379c36 -> NaverTextAnalyze (exec_id=9258d0ff-eea1-4bb7-a2d3-74f7b4726f17)
+Index of child: 1
+Enqueuing child 1 for node SplitInBatches to target NaverImageAnalyze
+2025-11-19 01:57:09,651 [INFO] Enqueued job 5fb55e9b-c94c-4731-aaba-873e642ddb03 -> NaverImageAnalyze (exec_id=02131e22-5fb6-407e-bedb-4323267f1407)
+Enqueuing child 1 for node SplitInBatches to target NaverTextAnalyze
+
+Handler CallAPI invoked
+Handler CallAPI Text Analyze invoked
+Handler result (instance_id: 87ffd68b-42b0-4273-9aa3-dccaf9d266b3, job_id: a18107b9-ea6b-4f25-a9e7-2593496332f6): {'feedback_type': 'Feature Enhancement Request', 'feedback_name': 'AI Summarizing Tool Enhancements', 'description': 'Suggestion to improve the AI summarizing tool’s capabilities or user interface.', 'team': 'Product Management', 'team_email': 'product.management@company.com'}
+Handler result (instance_id: 87ffd68b-42b0-4273-9aa3-dccaf9d266b3, job_id: 65b2a33a-8132-43bd-8870-690abe379c36): {'problem': 'The user is asking for a structured output of analyzed customer feedback in JSON format, but no specific customer feedback was provided.', 'solution': 'Ask ChatGPT.'}
+2025-11-19 01:57:30,688 [INFO] Enqueued job 04dc0b11-a9e0-4554-96d6-88cf6f361c1e -> NaverTextAnalyze (exec_id=55e6417c-c1db-48bb-8d00-0401f14b8c2d)
+Node NaverImageAnalyze job a18107b9-ea6b-4f25-a9e7-2593496332f6 is merge node: False
+Downstreams: ['CheckTeamCondition'] for job a18107b9-ea6b-4f25-a9e7-2593496332f6
+Node NaverTextAnalyze job 65b2a33a-8132-43bd-8870-690abe379c36 is merge node: False
+Downstreams: ['MergeData'] for job 65b2a33a-8132-43bd-8870-690abe379c36
+2025-11-19 01:58:12,771 [INFO] Enqueued job 06055fa4-1cc2-4c48-9803-e580a8f792aa -> CheckTeamCondition (exec_id=7c7fd616-109c-4491-a36c-712f89f6687a)
+2025-11-19 01:58:12,772 [INFO] Enqueued job a8f94cc4-a340-406f-8ee6-88e897b90ab6 -> MergeData (exec_id=98ba1b29-ab2e-44cd-989d-d6d16b811ed6)
+
+Rule: {'field': '{{json.team}}', 'operator': '==', 'value': 'Others', 'trueNodeName': 'End Node', 'falseNodeName': 'MergeData'}
+Prev result: {'feedback_type': 'Feature Enhancement Request', 'feedback_name': 'AI Summarizing Tool Enhancements', 'description': 'Suggestion to improve the AI summarizing tool’s capabilities or user interface.', 'team': 'Product Management', 'team_email': 'product.management@company.com'}
+Handler result (instance_id: 87ffd68b-42b0-4273-9aa3-dccaf9d266b3, job_id: 06055fa4-1cc2-4c48-9803-e580a8f792aa): {'chosen': 'MergeData', 'condition_result': False, 'cond_expr': None, 'passed_result': {'feedback_type': 'Feature Enhancement Request', 'feedback_name': 'AI Summarizing Tool Enhancements', 'description': 'Suggestion to improve the AI summarizing tool’s capabilities or user interface.', 'team': 'Product Management', 'team_email': 'product.management@company.com'}}       
+
+Handler DataTransform invoked
+Handler DataTransform Merge invoked
+Storing partial: merge:parts:87ffd68b-42b0-4273-9aa3-dccaf9d266b3:MergeData:e0ae62d8-088e-45c9-9fb3-cf87ac242f54 NaverTextAnalyze {'problem': 'The user is asking for a structured output of analyzed customer feedback in JSON format, but no specific customer feedback was provided.', 'solution': 'Ask ChatGPT.'}
+
+Handler CallAPI invoked
+Handler CallAPI Image Analyze invoked
+Analyzing image from path: https://www.linguise.com/wp-content/uploads/2025/07/FI_Is-Papago-safe-to-use-A-deep-dive-into-the-app_s-security-and-privacy-2048x853.png
+Node CheckTeamCondition job 06055fa4-1cc2-4c48-9803-e580a8f792aa is merge node: False
+Downstreams: ['MergeData'] for job 06055fa4-1cc2-4c48-9803-e580a8f792aa
+
+Handler CallAPI invoked
+Handler CallAPI Text Analyze invoked
+2025-11-19 01:58:12,786 [INFO] Enqueued job d1574ed8-9467-4625-bbe0-197b1ac8c275 -> MergeData (exec_id=e7b31bfa-802e-4a81-83b6-37a33764b027)
+Handler result (instance_id: 87ffd68b-42b0-4273-9aa3-dccaf9d266b3, job_id: a8f94cc4-a340-406f-8ee6-88e897b90ab6): None
+Node MergeData job a8f94cc4-a340-406f-8ee6-88e897b90ab6 is merge node: True      
+
+Handler DataTransform invoked
+Handler DataTransform Merge invoked
+Storing partial: merge:parts:87ffd68b-42b0-4273-9aa3-dccaf9d266b3:MergeData:e0ae62d8-088e-45c9-9fb3-cf87ac242f54 CheckTeamCondition {'feedback_type': 'Feature Enhancement Request', 'feedback_name': 'AI Summarizing Tool Enhancements', 'description': 'Suggestion to improve the AI summarizing tool’s capabilities or user interface.', 'team': 'Product Management', 'team_email': 'product.management@company.com'}
+Handler result (instance_id: 87ffd68b-42b0-4273-9aa3-dccaf9d266b3, job_id: d1574ed8-9467-4625-bbe0-197b1ac8c275): {'problem': 'The user is asking for a structured output of analyzed customer feedback in JSON format, but no specific customer feedback was provided.', 'solution': 'Ask ChatGPT.', 'feedback_type': 'Feature Enhancement Request', 'feedback_name': 'AI Summarizing Tool Enhancements', 'description': 'Suggestion to improve the AI summarizing tool’s capabilities or user interface.', 'team': 'Product Management', 'team_email': 'product.management@company.com'}
+Node MergeData job d1574ed8-9467-4625-bbe0-197b1ac8c275 is merge node: True      
+Downstreams: ['SaveToDB', 'TeamEmail', 'ClientEmail'] for job d1574ed8-9467-4625-bbe0-197b1ac8c275
+2025-11-19 01:58:12,819 [INFO] Enqueued job 0cebf037-3644-406a-9b51-83af106d15c5 -> SaveToDB (exec_id=e99d031e-5ee7-4510-971b-0343c6e57c16)
+This is node: {'name': 'SaveToDB', 'type': 'output', 'subtype': 'database_write', 'position': [1100, 200], 'parameters': {'database': {'type': 'string'}, 'table': {'type': 'string'}, 'fields': {'image': {'type': 'string'}, 'problem': {'type': 'string'}, 'team': {'type': 'string'}, 'date': {'type': 'string'}, 'client_email': {'type': 'string'}}, 'credentials': {'type': 'object', 'properties': {'API_KEY': {'type': 'string'}, 'API_SECRET': {'type': 'string'}}}}, 'inputSchema': {'type': 'object', 'properties': {'image': {'type': 'string'}, 'problem': {'type': 'string'}, 'team': {'type': 'string'}, 'date': {'type': 'string'}, 'client_email': {'type': 'string'}}}, 'outputSchema': {'type': 'object', 'properties': {'status': {'type': 'string'}}}}
+2025-11-19 01:58:12,823 [INFO] Enqueued job b2ccd164-5e3e-4331-a514-cf07dc382dfe -> TeamEmail (exec_id=611ba296-9e28-4f2e-a49f-503740971e09)
+This is node: None
+2025-11-19 01:58:12,827 [INFO] Enqueued job d3d622f4-2ce0-40bd-a343-71c0c3ac7532 -> ClientEmail (exec_id=d8d6657b-2fec-4f0a-8ed9-7f9ccff85eed)
+This is node: {'name': 'ClientEmail', 'type': 'output', 'subtype': 'mail-writer', 'position': [1300, 200], 'parameters': {'to': '{{json.client_email}}', 'subject': {'type': 'string'}, 'body': {'type': 'string'}}, 'inputSchema': {'type': 'object', 'properties': {'item': {'type': 'string'}, 'problem': {'type': 'string'}, 'solution': {'type': 'string'}, 'date': {'type': 'string'}, 'client_email': {'type': 'string'}}}, 'outputSchema': {'status': {'type': 'string'}}}
+Handler result (instance_id: 87ffd68b-42b0-4273-9aa3-dccaf9d266b3, job_id: 0cebf037-3644-406a-9b51-83af106d15c5): {'status': 'ok', 'written_fields': ['image', 'problem', 'team', 'date', 'client_email']}
+Handler result (instance_id: 87ffd68b-42b0-4273-9aa3-dccaf9d266b3, job_id: d3d622f4-2ce0-40bd-a343-71c0c3ac7532): {'status': 'ok', 'written_fields': []}
+Node SaveToDB job 0cebf037-3644-406a-9b51-83af106d15c5 is merge node: False      
+Downstreams: [] for job 0cebf037-3644-406a-9b51-83af106d15c5
+Node ClientEmail job d3d622f4-2ce0-40bd-a343-71c0c3ac7532 is merge node: False   
+Downstreams: [] for job d3d622f4-2ce0-40bd-a343-71c0c3ac7532
+Handler result (instance_id: 87ffd68b-42b0-4273-9aa3-dccaf9d266b3, job_id: 5fb55e9b-c94c-4731-aaba-873e642ddb03): {'feedback_type': 'Feature Enhancement Request', 'feedback_name': 'AI Summarizing Tool Enhancements', 'description': 'Suggestion to improve the AI summarizing tool’s capabilities or user interface.', 'team': 'Product Management', 'team_email': 'product.management@company.com'}
+Handler result (instance_id: 87ffd68b-42b0-4273-9aa3-dccaf9d266b3, job_id: 04dc0b11-a9e0-4554-96d6-88cf6f361c1e): {'problem': 'The user is asking for a structured output of analyzed customer feedback in JSON format, but no specific customer feedback was provided.', 'solution': 'Ask ChatGPT.'}
+Node NaverImageAnalyze job 5fb55e9b-c94c-4731-aaba-873e642ddb03 is merge node: False
+Downstreams: ['CheckTeamCondition'] for job 5fb55e9b-c94c-4731-aaba-873e642ddb03 
+Node NaverTextAnalyze job 04dc0b11-a9e0-4554-96d6-88cf6f361c1e is merge node: False
+Downstreams: ['MergeData'] for job 04dc0b11-a9e0-4554-96d6-88cf6f361c1e
+2025-11-19 01:58:13,293 [INFO] Enqueued job 17e324b0-98b5-4284-952a-498d1101b5ee -> CheckTeamCondition (exec_id=48c9781e-a9be-4459-b376-fbc027e52a5e)
+2025-11-19 01:58:13,294 [INFO] Enqueued job 1a90fb7e-897c-48c8-89a0-0c4e8f58e1bd -> MergeData (exec_id=a9d8f7ad-2f8a-4b71-8281-cc0d3a54e415)
+This is node: {'name': 'CheckTeamCondition', 'type': 'control', 'subtype': 'if', 'position': [900, 120], 'parameters': {'field': '{{json.team}}', 'operator': '==', 'value': 'Others', 'trueNodeName': 'End Node', 'falseNodeName': 'MergeData'}, 'inputSchema': {'type': 'object', 'properties': {'type': {'type': 'string'}, 'item': {'type': 'string'}, 'description': {'type': 'string'}, 'team': {'type': 'string'}, 'team_email': {'type': 'string'}}}, 'outputSchema': {'type': 'object', 'properties': {'type': {'type': 'string'}, 'item': {'type': 'string'}, 'description': {'type': 'string'}, 'team': {'type': 'string'}, 'team_email': {'type': 'string'}}}}
+Rule: {'field': '{{json.team}}', 'operator': '==', 'value': 'Others', 'trueNodeName': 'End Node', 'falseNodeName': 'MergeData'}
+Prev result: {'feedback_type': 'Feature Enhancement Request', 'feedback_name': 'AI Summarizing Tool Enhancements', 'description': 'Suggestion to improve the AI summarizing tool’s capabilities or user interface.', 'team': 'Product Management', 'team_email': 'product.management@company.com'}
+Handler result (instance_id: 87ffd68b-42b0-4273-9aa3-dccaf9d266b3, job_id: 17e324b0-98b5-4284-952a-498d1101b5ee): {'chosen': 'MergeData', 'condition_result': False, 'cond_expr': None, 'passed_result': {'feedback_type': 'Feature Enhancement Request', 'feedback_name': 'AI Summarizing Tool Enhancements', 'description': 'Suggestion to improve the AI summarizing tool’s capabilities or user interface.', 'team': 'Product Management', 'team_email': 'product.management@company.com'}}       
+This is node: {'name': 'MergeData', 'type': 'data-transform', 'subtype': 'merge', 'position': [1000, 200], 'parameters': {}, 'inputSchema': {'type': {'type': 'object'}, 'properties': {'brand-1': {'type': 'object', 'properties': {'type': {'type': 'string'}, 'item': {'type': 'string'}, 'description': {'type': 'string'}, 'team': {'type': 'string'}, 'team_email': {'type': 'string'}}}, 'brand-2': {'type': 'object', 'properties': {'problem': {'type': 'string'}, 'solution': {'type': 'string'}}}, 'brand-3': {'type': 'object', 'properties': {'date': {'type': 'string'}, 'client_email': {'type': 'string'}}}}}, 'outputSchema': {'type': 'object', 'properties': {'type': {'type': 'string'}, 'item': {'type': 'string'}, 'description': {'type': 'string'}, 'team': {'type': 'string'}, 'team_email': {'type': 'string'}, 'problem': {'type': 'string'}, 'solution': {'type': 'string'}, 'client_email': {'type': 'string'}, 'date': {'type': 'string'}}}}
+Handler DataTransform invoked
+Handler DataTransform Merge invoked
+Storing partial: merge:parts:87ffd68b-42b0-4273-9aa3-dccaf9d266b3:MergeData:3c8def6e-f9c4-4990-80dc-ec1e6e046242 NaverTextAnalyze {'problem': 'The user is asking for a structured output of analyzed customer feedback in JSON format, but no specific customer feedback was provided.', 'solution': 'Ask ChatGPT.'}
+Node CheckTeamCondition job 17e324b0-98b5-4284-952a-498d1101b5ee is merge node: False
+Downstreams: ['MergeData'] for job 17e324b0-98b5-4284-952a-498d1101b5ee
+2025-11-19 01:58:13,306 [INFO] Enqueued job 1c2d6ee0-797a-46d8-b2e0-c178458a04db -> MergeData (exec_id=49d2020e-6953-4de0-9d1c-508bf578881d)
+Handler result (instance_id: 87ffd68b-42b0-4273-9aa3-dccaf9d266b3, job_id: 1a90fb7e-897c-48c8-89a0-0c4e8f58e1bd): None
+Node MergeData job 1a90fb7e-897c-48c8-89a0-0c4e8f58e1bd is merge node: True      
+This is node: {'name': 'MergeData', 'type': 'data-transform', 'subtype': 'merge', 'position': [1000, 200], 'parameters': {}, 'inputSchema': {'type': {'type': 'object'}, 'properties': {'brand-1': {'type': 'object', 'properties': {'type': {'type': 'string'}, 'item': {'type': 'string'}, 'description': {'type': 'string'}, 'team': {'type': 'string'}, 'team_email': {'type': 'string'}}}, 'brand-2': {'type': 'object', 'properties': {'problem': {'type': 'string'}, 'solution': {'type': 'string'}}}, 'brand-3': {'type': 'object', 'properties': {'date': {'type': 'string'}, 'client_email': {'type': 'string'}}}}}, 'outputSchema': {'type': 'object', 'properties': {'type': {'type': 'string'}, 'item': {'type': 'string'}, 'description': {'type': 'string'}, 'team': {'type': 'string'}, 'team_email': {'type': 'string'}, 'problem': {'type': 'string'}, 'solution': {'type': 'string'}, 'client_email': {'type': 'string'}, 'date': {'type': 'string'}}}}
+Handler DataTransform invoked
+Handler DataTransform Merge invoked
+Storing partial: merge:parts:87ffd68b-42b0-4273-9aa3-dccaf9d266b3:MergeData:3c8def6e-f9c4-4990-80dc-ec1e6e046242 CheckTeamCondition {'feedback_type': 'Feature Enhancement Request', 'feedback_name': 'AI Summarizing Tool Enhancements', 'description': 'Suggestion to improve the AI summarizing tool’s capabilities or user interface.', 'team': 'Product Management', 'team_email': 'product.management@company.com'}
+Handler result (instance_id: 87ffd68b-42b0-4273-9aa3-dccaf9d266b3, job_id: 1c2d6ee0-797a-46d8-b2e0-c178458a04db): {'problem': 'The user is asking for a structured output of analyzed customer feedback in JSON format, but no specific customer feedback was provided.', 'solution': 'Ask ChatGPT.', 'feedback_type': 'Feature Enhancement Request', 'feedback_name': 'AI Summarizing Tool Enhancements', 'description': 'Suggestion to improve the AI summarizing tool’s capabilities or user interface.', 'team': 'Product Management', 'team_email': 'product.management@company.com'}
+Node MergeData job 1c2d6ee0-797a-46d8-b2e0-c178458a04db is merge node: True      
+Downstreams: ['SaveToDB', 'TeamEmail', 'ClientEmail'] for job 1c2d6ee0-797a-46d8-b2e0-c178458a04db
+2025-11-19 01:58:13,344 [INFO] Enqueued job b58a2bae-d54b-44f2-8ba5-ca49ce751dd0 -> SaveToDB (exec_id=17b0bf87-855c-4e5c-8589-5cde4cad57a2)
+2025-11-19 01:58:13,347 [INFO] Enqueued job 37e10774-411c-44bb-b074-02308c94af11 -> TeamEmail (exec_id=9fa49125-8a52-4355-a47e-c4f94e2d54a6)
+This is node: {'name': 'SaveToDB', 'type': 'output', 'subtype': 'database_write', 'position': [1100, 200], 'parameters': {'database': {'type': 'string'}, 'table': {'type': 'string'}, 'fields': {'image': {'type': 'string'}, 'problem': {'type': 'string'}, 'team': {'type': 'string'}, 'date': {'type': 'string'}, 'client_email': {'type': 'string'}}, 'credentials': {'type': 'object', 'properties': {'API_KEY': {'type': 'string'}, 'API_SECRET': {'type': 'string'}}}}, 'inputSchema': {'type': 'object', 'properties': {'image': {'type': 'string'}, 'problem': {'type': 'string'}, 'team': {'type': 'string'}, 'date': {'type': 'string'}, 'client_email': {'type': 'string'}}}, 'outputSchema': {'type': 'object', 'properties': {'status': {'type': 'string'}}}}
+2025-11-19 01:58:13,352 [INFO] Enqueued job ed495350-1c6f-49fc-b787-4fc6c5e2f1b8 -> ClientEmail (exec_id=9f441b8f-623c-470a-9884-40073ddaefe5)
+This is node: None
+This is node: {'name': 'ClientEmail', 'type': 'output', 'subtype': 'mail-writer', 'position': [1300, 200], 'parameters': {'to': '{{json.client_email}}', 'subject': {'type': 'string'}, 'body': {'type': 'string'}}, 'inputSchema': {'type': 'object', 'properties': {'item': {'type': 'string'}, 'problem': {'type': 'string'}, 'solution': {'type': 'string'}, 'date': {'type': 'string'}, 'client_email': {'type': 'string'}}}, 'outputSchema': {'status': {'type': 'string'}}}
+Handler result (instance_id: 87ffd68b-42b0-4273-9aa3-dccaf9d266b3, job_id: b58a2bae-d54b-44f2-8ba5-ca49ce751dd0): {'status': 'ok', 'written_fields': ['image', 'problem', 'team', 'date', 'client_email']}
+Handler result (instance_id: 87ffd68b-42b0-4273-9aa3-dccaf9d266b3, job_id: ed495350-1c6f-49fc-b787-4fc6c5e2f1b8): {'status': 'ok', 'written_fields': []}
+Node SaveToDB job b58a2bae-d54b-44f2-8ba5-ca49ce751dd0 is merge node: False      
+Downstreams: [] for job b58a2bae-d54b-44f2-8ba5-ca49ce751dd0
+Node ClientEmail job ed495350-1c6f-49fc-b787-4fc6c5e2f1b8 is merge node: False   
+Downstreams: [] for job ed495350-1c6f-49fc-b787-4fc6c5e2f1b8

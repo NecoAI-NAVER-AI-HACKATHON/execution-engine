@@ -1,0 +1,13 @@
+{
+	"type": "service_account",
+	"project_id": "necoai",
+	"private_key_id": "76a09e65914b75d577cadd0848de9e280f7f6791",
+	"private_key": "-----BEGIN PRIVATE KEY-----\nMIIEvQIBADANBgkqhkiG9w0BAQEFAASCBKcwggSjAgEAAoIBAQCT96UR5nrkHORn\nfxXFytOgiECCGyJCCbiC1cn6deqv2SX4Rs8hs05kKXDXECvG3IooTk8KD9bsGUqD\n8dNhiCvFs7CS6zBWxzyVO3O3L3Z3Jyc1j+3ah5R565WpCtp0ldU7DCClbR2svO/D\n3DuuBW8OAGRyB/wcHzFJYATXAbIsg3nH3dRk8u8ZICcxZdnIzp8ROsgGWsW1bpRf\nMdF7OTra+PB8XfDZAG1c+/RXPKEpOw1Ja1KE4ObTvzUBLR5gkIEO5zRFXUGnTozu\n38TfBwszYyyUpa9Ze6fQVm9gOBeCBlc/DbBqgow3g0jqrQ5H9Smd3427cLrZHMBh\nI1RzYMotAgMBAAECggEAAhjEBahOjP+/q0A1YGHSy4dPUUZgOoHVisHwb9/30IBQ\n2BqjVoyFu5qMTOdNXcpa5LBk0Pnc+/ptoEfPA6+wr/UdAFP37SNyQ+89akknNsbR\nJnTDD7HwEgDtlE8KUDmwUPHZ8Uq8yuBgYGhQjpx7LBCoAEvOmTlGXEURlsY8sxRm\nxi1jMSpBPUyqE+PuMGqM+jCzPDUFlo5fF4gEFRkZ8JGNbXLMqleJEXA08/WrqX/8\nnFPaXuH5mDTTyzJ/ugTFrIkLZZ9UpQImoWE/VH74I7Vw3eBKh096Vuy1ypY+k5IJ\nlH8Gxx9IeWs1LnDhC4+fPH/HmZUU/pYuHHauHayv0QKBgQDMgBBJ8RRZRg7voLWh\nCAQ3cGLqQvfIs1xYNIrkUn0MYtjbMenF5H4iHzQHDFIP5SRFz0dGP+T29J2ZVpsw\nIDgxfyq3zPq/KXbwebxXTze0KRXC5+Bv/umEWCig/Qv/Aveu/umwPw+f/z3kNC+H\nChXXspFZUa5Zbda9GHkPYOoGfQKBgQC5OvW3CTuoJpllzU/OpXk4/C+Eb3c/KjDk\nFyESXI7OJeHYEwNShcushvZCDT4ZMEJr1PELmpwDbtI3wxoWq4667NvwpQnDFvgN\nNsO3RfLm+XwRNXHbXovlFDLs1b0bbpMowhXOr+MR/RyE0Nu6sEZLsXiwLu80E1vL\nZz4Afg4xcQKBgQCzcMPaPeIfG6xLc/cr377jbog9Cpolz8x90Uz2X7M+RRYH8Foy\nvPY4tqyOaq8vJ1+WqfTenX4pfCc1v5rYtczZEb7IHOMBDj9Bb3BmJCq6uTpRFeoI\nG+OHr1unN6NpFo+DTEZ90jfBqtQCBBCYK69S32tOtq+H5SuCLZE8f0uaeQKBgAmh\n10U9ZazI1RFGK/BDCpq8AnyQj1LpjsFNspqR1ZtCvQvPcUzJSF4gZo3owmHs8IdK\n+33u/E3xZV0g+CpVoYZ26rkI3AkZGK0XO/Y73PXF433BmboeoIe5FSzbsInMpjpo\nXVnyK4yz7Ne7RLHgmMc241/GEQpUN2HMbJz58SMBAoGAHJi6QzLKrrIMYaga6JAZ\nKVLyacMwrE9hKY4RYjZZHXQIfcw/E4Ltv7vh6FA+d73xPBZxdRnFeJ0fRbXsLLgU\nPqwFh+ougRaOyxU73lmtPNpKURdDsGNXBvkmrF18fFz5w5EPZSPV1U0OCGcWhlIl\nEXbAq06+Ndz5Q5lMjkzjzoo=\n-----END PRIVATE KEY-----\n",
+	"client_email": "smart-feedback-system@necoai.iam.gserviceaccount.com",
+	"client_id": "101711496931248034718",
+	"auth_uri": "https://accounts.google.com/o/oauth2/auth",
+	"token_uri": "https://oauth2.googleapis.com/token",
+	"auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs",
+	"client_x509_cert_url": "https://www.googleapis.com/robot/v1/metadata/x509/smart-feedback-system%40necoai.iam.gserviceaccount.com",
+	"universe_domain": "googleapis.com"
+}

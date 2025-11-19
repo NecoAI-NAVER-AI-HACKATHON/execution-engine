@@ -1,0 +1,641 @@
+{
+	"id": "wf-feedback-daily",
+	"name": "Daily Feedback Batch Processor",
+	"nodes": [
+		{
+			"name": "DailyTrigger",
+			"type": "trigger",
+			"subtype": "schedule",
+			"position": [
+				100,
+				200
+			],
+			"parameters": {
+				"mode": {
+					"mode": "daily",
+					"dailyTime": "12:00:00"
+				},
+				"timezone": "Asia/Ho_Chi_Minh"
+			},
+			"outputSchema": {
+				"type": "object",
+				"properties": {
+					"timestamp": {
+						"type": "string"
+					},
+					"nextRunTime": {
+						"type": "string"
+					},
+					"runCount": {
+						"type": "number"
+					}
+				}
+			}
+		},
+		{
+			"name": "ExcelReader",
+			"type": "data-transform",
+			"subtype": "excel-read",
+			"position": [
+				300,
+				200
+			],
+			"parameters": {
+				"filePath": "Feedbacks.xlsx",
+				"language": "javascript",
+				"code": "readBatchNewFeedbacks()"
+			},
+			"outputSchema": {
+				"type": "array",
+				"items": {
+					"type": "object",
+					"properties": {
+						"image": {
+							"type": "string"
+						},
+						"comment": {
+							"type": "string"
+						},
+						"client_email": {
+							"type": "string"
+						},
+						"date": {
+							"type": "string"
+						}
+					},
+					"required": [
+						"image",
+						"comment",
+						"email",
+						"date"
+					]
+				}
+			}
+		},
+		{
+			"name": "SplitInBatches",
+			"type": "data-transform",
+			"subtype": "split",
+			"position": [
+				500,
+				200
+			],
+			"parameters": {
+				"batchSize": 1
+			},
+			"inputSchema": {
+				"type": "array",
+				"items": {
+					"type": "object",
+					"properties": {
+						"image": {
+							"type": "string"
+						},
+						"comment": {
+							"type": "string"
+						},
+						"client_email": {
+							"type": "string"
+						},
+						"date": {
+							"type": "string"
+						}
+					}
+				}
+			},
+			"outputSchema": {
+				"type": "object",
+				"properties": {
+					"image": {
+						"type": "string"
+					},
+					"comment": {
+						"type": "string"
+					},
+					"client_email": {
+						"type": "string"
+					},
+					"date": {
+						"type": "string"
+					}
+				}
+			}
+		},
+		{
+			"name": "NaverImageAnalyze",
+			"type": "ai-processing",
+			"subtype": "image-analyze",
+			"position": [
+				700,
+				120
+			],
+			"parameters": {
+				"system": "You are an image analysis assistant.",
+				"prompt": "Point out team is responsible for this feedback type, {{teams_data}}, {{image}}. Provide structured output in JSON format: 'feedback_type' (string), 'feedback_name' (string), 'description' (string), 'team' (string), 'team_email' (string). Format: {\"feedback_type\": \"...\", \"feedback_name\": \"...\", \"description\": \"...\", \"team\": \"...\", \"team_email\": \"...\"}. If no team is responsible, return 'Product Management' team.",
+				"url": "https://clovastudio.stream.ntruss.com/v3/chat-completions/HCX-005",
+				"method": "POST",
+				"injected-data": {
+					"teams_data": [
+						{
+							"team_name": "Customer Support",
+							"product_type": "Hỗ trợ khách hàng cơ bản (ticket, hotline, chat)",
+							"team_email": "support.tier1@company.com"
+						},
+						{
+							"team_name": "Technical Support",
+							"product_type": "Giải quyết vấn đề kỹ thuật phức tạp, xử lý escalation",
+							"team_email": "tech.support@company.com"
+						},
+						{
+							"team_name": "Product Management",
+							"product_type": "Quản lý sản phẩm, phát triển tính năng mới dựa trên phản hồi khách hàng",
+							"team_email": "product.management@company.com"
+						}
+					]
+				},
+				"credentials": {
+					"API_KEY": "nv-be8e6ef06ab44ae6b42c8a7917669339IlHe"
+				}
+			},
+			"inputSchema": {
+				"type": "object",
+				"properties": {
+					"image": {
+						"type": "string"
+					}
+				}
+			},
+			"outputSchema": {
+				"type": "object",
+				"properties": {
+					"feedback_type": {
+						"type": "string"
+					},
+					"feedback_name": {
+						"type": "string"
+					},
+					"description": {
+						"type": "string"
+					},
+					"team": {
+						"type": "string"
+					},
+					"team_email": {
+						"type": "string"
+					}
+				}
+			}
+		},
+		{
+			"name": "NaverTextAnalyze",
+			"type": "ai-processing",
+			"subtype": "text-analyze",
+			"position": [
+				700,
+				280
+			],
+			"parameters": {
+				"system": "You are a customer service AI assistant specializing in analyzing customer feedback and complaints.",
+				"prompt": "Analyze this customer feedback and return the problem and solution. {{json.comment}}. Provide structured output in JSON format: 'problem' (string), 'solution' (string). Format: {\"problem\": \"...\", \"solution\": \"...\"}.",
+				"url": "https://clovastudio.stream.ntruss.com/v3/chat-completions/HCX-005",
+				"method": "POST",
+				"credentials": {
+					"API_KEY": "nv-be8e6ef06ab44ae6b42c8a7917669339IlHe"
+				}
+			},
+			"inputSchema": {
+				"type": "object",
+				"properties": {
+					"comment": {
+						"type": "string"
+					}
+				}
+			},
+			"outputSchema": {
+				"type": "object",
+				"properties": {
+					"problem": {
+						"type": "string"
+					},
+					"solution": {
+						"type": "string"
+					}
+				}
+			}
+		},
+		{
+			"name": "CheckTeamCondition",
+			"type": "control",
+			"subtype": "if",
+			"position": [
+				900,
+				120
+			],
+			"parameters": {
+				"field": "{{json.team}}",
+				"operator": "==",
+				"value": "Others",
+				"trueNodeName": "End Node",
+				"falseNodeName": "MergeData"
+			},
+			"inputSchema": {
+				"type": "object",
+				"properties": {
+					"feedback_type": {
+						"type": "string"
+					},
+					"feedback_name": {
+						"type": "string"
+					},
+					"description": {
+						"type": "string"
+					},
+					"team": {
+						"type": "string"
+					},
+					"team_email": {
+						"type": "string"
+					}
+				}
+			},
+			"outputSchema": {
+				"type": "object",
+				"properties": {
+					"feedback_type": {
+						"type": "string"
+					},
+					"feedback_name": {
+						"type": "string"
+					},
+					"description": {
+						"type": "string"
+					},
+					"team": {
+						"type": "string"
+					},
+					"team_email": {
+						"type": "string"
+					}
+				}
+			}
+		},
+		{
+			"name": "MergeData",
+			"type": "data-transform",
+			"subtype": "merge",
+			"position": [
+				1000,
+				200
+			],
+			"parameters": {},
+			"inputSchema": {
+				"type": {
+					"type": "object"
+				},
+				"properties": {
+					"brand-1": {
+						"type": "object",
+						"properties": {
+							"type": {
+								"type": "string"
+							},
+							"item": {
+								"type": "string"
+							},
+							"description": {
+								"type": "string"
+							},
+							"team": {
+								"type": "string"
+							},
+							"team_email": {
+								"type": "string"
+							}
+						}
+					},
+					"brand-2": {
+						"type": "object",
+						"properties": {
+							"problem": {
+								"type": "string"
+							},
+							"solution": {
+								"type": "string"
+							}
+						}
+					},
+					"brand-3": {
+						"type": "object",
+						"properties": {
+							"date": {
+								"type": "string"
+							},
+							"client_email": {
+								"type": "string"
+							}
+						}
+					}
+				}
+			},
+			"outputSchema": {
+				"type": "object",
+				"properties": {
+					"type": {
+						"type": "string"
+					},
+					"item": {
+						"type": "string"
+					},
+					"description": {
+						"type": "string"
+					},
+					"team": {
+						"type": "string"
+					},
+					"team_email": {
+						"type": "string"
+					},
+					"problem": {
+						"type": "string"
+					},
+					"solution": {
+						"type": "string"
+					},
+					"client_email": {
+						"type": "string"
+					},
+					"date": {
+						"type": "string"
+					}
+				}
+			}
+		},
+		{
+			"name": "SaveToDB",
+			"type": "output",
+			"subtype": "database_write",
+			"position": [
+				1100,
+				200
+			],
+			"parameters": {
+				"database": {
+					"type": "string"
+				},
+				"table": {
+					"type": "string"
+				},
+				"fields": {
+					"image": {
+						"type": "string"
+					},
+					"problem": {
+						"type": "string"
+					},
+					"team": {
+						"type": "string"
+					},
+					"date": {
+						"type": "string"
+					},
+					"client_email": {
+						"type": "string"
+					}
+				},
+				"credentials": {
+					"type": "object",
+					"properties": {
+						"API_KEY": {
+							"type": "string"
+						},
+						"API_SECRET": {
+							"type": "string"
+						}
+					}
+				}
+			},
+			"inputSchema": {
+				"type": "object",
+				"properties": {
+					"image": {
+						"type": "string"
+					},
+					"problem": {
+						"type": "string"
+					},
+					"team": {
+						"type": "string"
+					},
+					"date": {
+						"type": "string"
+					},
+					"client_email": {
+						"type": "string"
+					}
+				}
+			},
+			"outputSchema": {
+				"type": "object",
+				"properties": {
+					"status": {
+						"type": "string"
+					}
+				}
+			}
+		},
+		{
+			"name": "TeamEMail",
+			"type": "output",
+			"subtype": "mail-writer",
+			"position": [
+				1300,
+				200
+			],
+			"parameters": {
+				"to": "{{json.team_email}}",
+				"subject": "User's feedback {{json.item}}",
+				"body": {
+					"type": "string"
+				}
+			},
+			"inputSchema": {
+				"type": "object",
+				"properties": {
+					"image": {
+						"type": "string"
+					},
+					"item": {
+						"type": "string"
+					},
+					"problem": {
+						"type": "string"
+					},
+					"solution": {
+						"type": "string"
+					},
+					"date": {
+						"type": "string"
+					},
+					"team_email": {
+						"type": "string"
+					}
+				}
+			},
+			"outputSchema": {
+				"status": {
+					"type": "string"
+				}
+			}
+		},
+		{
+			"name": "ClientEmail",
+			"type": "output",
+			"subtype": "mail-writer",
+			"position": [
+				1300,
+				200
+			],
+			"parameters": {
+				"to": "{{json.client_email}}",
+				"subject": {
+					"type": "string"
+				},
+				"body": {
+					"type": "string"
+				}
+			},
+			"inputSchema": {
+				"type": "object",
+				"properties": {
+					"item": {
+						"type": "string"
+					},
+					"problem": {
+						"type": "string"
+					},
+					"solution": {
+						"type": "string"
+					},
+					"date": {
+						"type": "string"
+					},
+					"client_email": {
+						"type": "string"
+					}
+				}
+			},
+			"outputSchema": {
+				"status": {
+					"type": "string"
+				}
+			}
+		}
+	],
+	"connections": [
+		{
+			"main": [
+				[
+					{
+						"sourceNode": "DailyTrigger",
+						"targetNode": "ExcelReader",
+						"inputIndex": 0
+					}
+				]
+			]
+		},
+		{
+			"main": [
+				[
+					{
+						"sourceNode": "ExcelReader",
+						"targetNode": "SplitInBatches",
+						"inputIndex": 0
+					}
+				]
+			]
+		},
+		{
+			"main": [
+				[
+					{
+						"sourceNode": "SplitInBatches",
+						"targetNode": "NaverImageAnalyze",
+						"inputIndex": 0
+					},
+					{
+						"sourceNode": "SplitInBatches",
+						"targetNode": "NaverTextAnalyze",
+						"inputIndex": 0
+					}
+				]
+			]
+		},
+		{
+			"main": [
+				[
+					{
+						"sourceNode": "NaverImageAnalyze",
+						"targetNode": "CheckTeamCondition",
+						"inputIndex": 0
+					}
+				]
+			]
+		},
+		{
+			"main": [
+				[
+					{
+						"sourceNode": "CheckTeamCondition",
+						"targetNode": "MergeData",
+						"inputIndex": 0
+					}
+				]
+			],
+			"sub": [
+				[
+					{
+						"sourceNode": "CheckTeamCondition",
+						"targetNode": "End Node",
+						"inputIndex": 0
+					}
+				]
+			]
+		},
+		{
+			"main": [
+				[
+					{
+						"sourceNode": "NaverTextAnalyze",
+						"targetNode": "MergeData",
+						"inputIndex": 0
+					}
+				]
+			]
+		},
+		{
+			"main": [
+				[
+					{
+						"sourceNode": "MergeData",
+						"targetNode": "SaveToDB",
+						"inputIndex": 0
+					}
+				],
+				[
+					{
+						"sourceNode": "MergeData",
+						"targetNode": "TeamEmail",
+						"inputIndex": 0
+					}
+				],
+				[
+					{
+						"sourceNode": "MergeData",
+						"targetNode": "ClientEmail",
+						"inputIndex": 0
+					}
+				]
+			]
+		}
+	]
+}
