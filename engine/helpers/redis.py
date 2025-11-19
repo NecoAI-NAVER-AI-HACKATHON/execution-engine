@@ -104,7 +104,7 @@ async def store_partial_for_item(
 ):
     pk = parts_key(instance_id, merge_node, item_id)
     # HSET field=source_name => JSON(result)
-    print("Storing partial:", pk, source_name, result)
+    # print("Storing partial:", pk, source_name, result)
     await redis.hset(pk, source_name, json.dumps(result, ensure_ascii=False))
     await redis.expire(pk, ttl_seconds)
     # meta arrival time (optional)

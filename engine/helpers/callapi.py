@@ -1,7 +1,6 @@
 import requests
 import json
 import uuid
-import base64
 from typing import List, Dict, Any
 
 

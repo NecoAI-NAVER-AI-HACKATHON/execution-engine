@@ -8,3 +8,5 @@ __pycache__/
 .vscode/
 
 tmp/
+
+mock_emails/

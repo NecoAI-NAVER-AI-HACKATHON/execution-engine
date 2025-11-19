@@ -41,9 +41,8 @@
 				200
 			],
 			"parameters": {
-				"filePath": "Feedbacks.xlsx",
-				"language": "javascript",
-				"code": "readBatchNewFeedbacks()"
+				"spreadsheetId": "1-d0xBvl9JsT3cu6WlEMF3vmymVKn5SO339g0zLZ3moQ",
+				"rangeName": "FEEDBACKS"
 			},
 			"outputSchema": {
 				"type": "array",
@@ -131,7 +130,7 @@
 			],
 			"parameters": {
 				"system": "You are an image analysis assistant.",
-				"prompt": "Point out team is responsible for this feedback type, {{teams_data}. Provide structured output in JSON format: 'feedback_type' (string), 'feedback_name' (string), 'description' (string), 'team' (string), 'team_email' (string). Format: {\"feedback_type\": \"...\", \"feedback_name\": \"...\", \"description\": \"...\", \"team\": \"...\", \"team_email\": \"...\"}. If no team is responsible, return 'Product Management' team.",
+				"prompt": "Point out team is responsible for this feedback type, {{teams_data}}. Provide structured output in JSON format: 'feedback_type' (string), 'feedback_name' (string), 'description' (string), 'team' (string), 'team_email' (string). Format: {\"feedback_type\": \"...\", \"feedback_name\": \"...\", \"description\": \"...\", \"team\": \"...\", \"team_email\": \"...\"}. If no team is responsible, return 'Product Management' team.",
 				"url": "https://clovastudio.stream.ntruss.com/v3/chat-completions/HCX-005",
 				"method": "POST",
 				"injected-data": {
@@ -153,6 +152,7 @@
 						}
 					]
 				},
+				"attach": "{{json.image}}",
 				"credentials": {
 					"API_KEY": "nv-be8e6ef06ab44ae6b42c8a7917669339IlHe"
 				}
@@ -382,7 +382,7 @@
 			}
 		},
 		{
-			"name": "TeamEMail",
+			"name": "TeamEmail",
 			"type": "output",
 			"subtype": "mail-writer",
 			"position": [
@@ -392,10 +392,7 @@
 			"parameters": {
 				"to": "{{json.team_email}}",
 				"subject": "User's feedback {{json.feedback_name}} requires your attention",
-				"body": {
-					"type": "string",
-					"content": "Dear Team,\n\nYou have received new feedback regarding the item: {{json.feedback_name}}.\n\nProblem: {{json.problem}}\nSolution: {{json.solution}}\nDate: {{json.date}}\n\nPlease take the necessary actions.\n\nBest regards,\nCustomer Service AI Assistant"
-				}
+				"body": "Dear Team,\n\nYou have received new feedback regarding the item: {{json.feedback_name}}.\n\nProblem: {{json.problem}}\nSolution: {{json.solution}}\nDate: {{json.date}}\n\nPlease take the necessary actions.\n\nBest regards,\nCustomer Service AI Assistant"
 			},
 			"inputSchema": {
 				"type": "object",
@@ -437,10 +434,7 @@
 			"parameters": {
 				"to": "{{json.client_email}}",
 				"subject": "Thank you for your feedback on {{json.feedback_name}}",
-				"body": {
-					"type": "string",
-					"content": "Dear Customer,\n\nThank you for your valuable feedback regarding the item: {{json.feedback_name}}.\n\nWe have identified the following issue: {{json.problem}}\n\nOur proposed solution is: {{json.solution}}\n\nWe appreciate your input and are committed to improving our services.\n\nBest regards,\nCustomer Service Team"
-				}
+				"body": "Dear Customer,\n\nThank you for your valuable feedback regarding the item: {{json.feedback_name}}.\n\nWe have identified the following issue: {{json.problem}}\n\nOur proposed solution is: {{json.solution}}\n\nWe appreciate your input and are committed to improving our services.\n\nBest regards,\nCustomer Service Team"
 			},
 			"inputSchema": {
 				"type": "object",

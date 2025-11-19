@@ -35,7 +35,6 @@ from .handlers.base import (
     handler_callapi,
     handler_datatransform,
     handler_if,
-    handler_dbwrite,
     handler_email,
     handler_trigger,
 )
@@ -100,7 +99,46 @@ def load_workflow_from_file(path: str) -> Dict[str, Any]:
                 # append mapping
                 conn_map.setdefault(src, []).append(tgt)
         # ignore sub connections for now or store separately if needed
-    return {"raw": wf, "nodes": nodes, "connections": conn_map}
+    # precompute reverse mapping (target -> list of sources)
+    rev = {}
+    for s, tgts in conn_map.items():
+        for t in tgts:
+            rev.setdefault(t, []).append(s)
+    return {
+        "raw": wf,
+        "nodes": nodes,
+        "connections": conn_map,
+        "sources_by_target": rev,
+    }
+
+
+def load_workflow_from_database(database_client, workflow_id: str) -> Dict[str, Any]:
+    wf_data = database_client.get_workflow_by_id(workflow_id)
+    wf = json.loads(wf_data)
+    # build helper maps
+    nodes = {n["name"]: n for n in wf.get("nodes", [])}
+    # parse connections: workflow.json format uses connections array of objects with "main" arrays etc.
+    conn_map: Dict[str, List[str]] = {}
+    for conn in wf.get("connections", []):
+        main = conn.get("main", [])
+        for group in main:
+            for edge in group:
+                src = edge.get("sourceNode")
+                tgt = edge.get("targetNode")
+                # append mapping
+                conn_map.setdefault(src, []).append(tgt)
+        # ignore sub connections for now or store separately if needed
+    # precompute reverse mapping (target -> list of sources)
+    rev = {}
+    for s, tgts in conn_map.items():
+        for t in tgts:
+            rev.setdefault(t, []).append(s)
+    return {
+        "raw": wf,
+        "nodes": nodes,
+        "connections": conn_map,
+        "sources_by_target": rev,
+    }
 
 
 # ---------------- Enqueue helper ----------------
@@ -181,7 +219,6 @@ async def decide_and_enqueue_next(
         return
 
     # default: use connections map
-    downstreams = CONNECTIONS_MAP.get(node_name, [])
     for tgt in downstreams:
         await enqueue_job(
             instance_id,
@@ -246,12 +283,12 @@ async def handle_failure_and_retry(
 
 
 # Precompute reverse mapping (target -> list of sources)
-def build_sources_by_target(conn_map):
-    rev = {}
-    for s, tgts in conn_map.items():
-        for t in tgts:
-            rev.setdefault(t, []).append(s)
-    return rev
+# def build_sources_by_target(conn_map):
+#     rev = {}
+#     for s, tgts in conn_map.items():
+#         for t in tgts:
+#             rev.setdefault(t, []).append(s)
+#     return rev
 
 
 # ---------------- Core: handle_job ----------------
@@ -349,10 +386,11 @@ async def handle_job_raw(raw: str):
                 )
             elif ntype == "control" and subtype == "if":
                 coro = handler_if({"payload": payload})
-            elif ntype == "output":
-                coro = handler_dbwrite({"payload": payload})
-            elif ntype == "output" and subtype in ("mail-writer", "mail"):
-                coro = handler_email({"payload": payload})
+            elif ntype == "output" and subtype == "mail-writer":
+                coro = handler_email({"payload": payload, "job_id": job_id})
+            elif node_name == "EndNode":
+                # special end node handler: just return prev_result
+                coro = asyncio.sleep(0, result=payload.get("prev_result", {}))
             else:
                 # default
                 coro = handler_trigger({"payload": payload})
@@ -439,7 +477,22 @@ def load_and_prepare():
     WORKFLOW_DEF = wf_bundle["raw"]
     NODE_BY_NAME = wf_bundle["nodes"]
     CONNECTIONS_MAP = wf_bundle["connections"]
-    SOURCES_BY_TARGET = build_sources_by_target(CONNECTIONS_MAP)
+    SOURCES_BY_TARGET = wf_bundle["sources_by_target"]
+    logger.info(
+        "Loaded workflow '%s' with %d nodes",
+        WORKFLOW_DEF.get("name"),
+        len(NODE_BY_NAME),
+    )
+
+
+def load__prepare():
+    global WORKFLOW_DEF, NODE_BY_NAME, CONNECTIONS_MAP, SOURCES_BY_TARGET
+    logger.info("Loading workflow from %s", WORKFLOW_FILE)
+    wf_bundle = load_workflow_from_file(WORKFLOW_FILE)
+    WORKFLOW_DEF = wf_bundle["raw"]
+    NODE_BY_NAME = wf_bundle["nodes"]
+    CONNECTIONS_MAP = wf_bundle["connections"]
+    SOURCES_BY_TARGET = wf_bundle["sources_by_target"]
     logger.info(
         "Loaded workflow '%s' with %d nodes",
         WORKFLOW_DEF.get("name"),
@@ -463,6 +516,8 @@ def run():
 
     try:
         # asyncio.run sẽ tạo loop nội bộ và chạy main_loop()
+        # và các biến global có bị chia sẻ giữa các workflow khác nhau không?
+        # câu trả lời: có, vì chúng ta chỉ có một tiến trình worker duy nhất
         asyncio.run(main_loop())
     finally:
         logger.info("Worker exiting")
