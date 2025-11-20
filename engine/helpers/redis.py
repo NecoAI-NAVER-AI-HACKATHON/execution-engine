@@ -359,9 +359,19 @@ async def set_task_success(
 def _write_log_sync(serialized: str) -> None:
     # ensure parent dir exists
     try:
+        # read current logs as list of records, then append new record and write back
         TASK_LOG_FILE.parent.mkdir(parents=True, exist_ok=True)
-        with TASK_LOG_FILE.open("a", encoding="utf-8") as fh:
-            fh.write(serialized + "\n")
+        with TASK_LOG_FILE.open("a+", encoding="utf-8") as fh:
+            fh.seek(0)
+            current_log = fh.read()
+            # parse current log as list
+            logs = []
+            if current_log.strip():
+                logs = json.loads(current_log)
+            logs.append(json.loads(serialized))
+            fh.seek(0)
+            fh.truncate()
+            fh.write(json.dumps(logs, ensure_ascii=False, default=str))
     except Exception:
         # nothing we can do synchronously; let async wrapper log
         raise
