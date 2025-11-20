@@ -230,6 +230,7 @@ async def handler_datatransform(job: Dict[str, Any]) -> Dict[str, Any]:
 
 
 async def handler_if(job: Dict[str, Any]) -> Dict[str, Any]:
+    print("Handler If invoked")
     payload = job.get("payload", {}) or {}
     f = payload.get("field")
     op = payload.get("operator")
@@ -246,8 +247,7 @@ async def handler_if(job: Dict[str, Any]) -> Dict[str, Any]:
     prev_result = payload.get("prev_result", {}) or {}
     if isinstance(prev_result, list):
         prev_result = prev_result[0]
-    print("Rule:", rule)
-    print("Prev result:", prev_result)
+
     # payload may have 'field', 'operator', 'value' (from your workflow schema) OR 'cond' expression
     # cond_expr = payload.get("cond") or payload.get("expression")
     # The workflow JSON provided uses parameters.field/operator/value pattern.
@@ -287,6 +287,8 @@ async def handler_if(job: Dict[str, Any]) -> Dict[str, Any]:
     try:
         ok, _ = evaluate_rule(rule, prev_result)
     except Exception as e:
+        print("Rule:", rule)
+        print("Prev result:", prev_result)
         raise RuntimeError(f"Condition evaluation error: {e}")
     chosen = payload.get("trueNodeName") if ok else payload.get("falseNodeName")
     return {
@@ -306,6 +308,7 @@ async def handler_loop(job: Dict[str, Any]) -> Dict[str, Any]:
 
 
 async def handler_email(job: Dict[str, Any]) -> Dict[str, Any]:
+    print("Handler Email invoked")
     # Demo sending email
     await asyncio.sleep(0.1)
     job_id = job.get("job_id", "unknown")

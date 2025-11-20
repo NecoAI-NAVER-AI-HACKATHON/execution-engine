@@ -1,7 +1,7 @@
 import os
 
 # ---------------- Config ----------------
-REDIS_DSN = os.getenv("REDIS_DSN", "redis://localhost:6379/0")
+REDIS_DSN = os.getenv("REDIS_DSN", "redis://localhost:6379/1")
 WORKFLOW_FILE = os.getenv("WORKFLOW_FILE", "workflow.json")
 
 MAIN_QUEUE = "queue:main"

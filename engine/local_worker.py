@@ -19,6 +19,8 @@ import uuid
 import random
 from typing import Any, Dict, List, Optional
 
+from .utils.base import load_workflow_from_database
+
 from .helpers.logger import logger
 from .helpers import redis as helpers_redis
 from .helpers.redis import (
@@ -53,12 +55,12 @@ from .configs.base import (
 )
 
 # ---------------- Globals ----------------
-WORKFLOW_DEF: Dict[str, Any] = {}  # loaded workflow JSON
-NODE_BY_NAME: Dict[str, Dict[str, Any]] = {}
-CONNECTIONS_MAP: Dict[str, List[str]] = (
-    {}
-)  # node_name -> list of downstream nodes (main path)
-RESULT_BY_NODE_NAME: Dict[str, Any] = {}  # optional cache of last results per node
+# WORKFLOW_DEF: Dict[str, Any] = {}  # loaded workflow JSON
+# NODE_BY_NAME: Dict[str, Dict[str, Any]] = {}
+# CONNECTIONS_MAP: Dict[str, List[str]] = (
+#     {}
+# )  # node_name -> list of downstream nodes (main path)
+# RESULT_BY_NODE_NAME: Dict[str, Any] = {}  # optional cache of last results per node
 SHUTDOWN = False
 sema = asyncio.Semaphore(MAX_CONCURRENCY)
 
@@ -112,41 +114,16 @@ def load_workflow_from_file(path: str) -> Dict[str, Any]:
     }
 
 
-def load_workflow_from_database(database_client, workflow_id: str) -> Dict[str, Any]:
-    wf_data = database_client.get_workflow_by_id(workflow_id)
-    wf = json.loads(wf_data)
-    # build helper maps
-    nodes = {n["name"]: n for n in wf.get("nodes", [])}
-    # parse connections: workflow.json format uses connections array of objects with "main" arrays etc.
-    conn_map: Dict[str, List[str]] = {}
-    for conn in wf.get("connections", []):
-        main = conn.get("main", [])
-        for group in main:
-            for edge in group:
-                src = edge.get("sourceNode")
-                tgt = edge.get("targetNode")
-                # append mapping
-                conn_map.setdefault(src, []).append(tgt)
-        # ignore sub connections for now or store separately if needed
-    # precompute reverse mapping (target -> list of sources)
-    rev = {}
-    for s, tgts in conn_map.items():
-        for t in tgts:
-            rev.setdefault(t, []).append(s)
-    return {
-        "raw": wf,
-        "nodes": nodes,
-        "connections": conn_map,
-        "sources_by_target": rev,
-    }
-
-
 # ---------------- Enqueue helper ----------------
 async def enqueue_job(
     instance_id: str,
     node_name: str,
     payload: Dict[str, Any],
+    node_by_name: Optional[Dict[str, Any]] = None,
+    connections_map: Optional[Dict[str, List[str]]] = None,
+    sources_by_target: Optional[Dict[str, List[str]]] = None,
     exec_id: Optional[str] = None,
+    workflow_id: Optional[str] = None,
 ):
     if exec_id is None:
         exec_id = str(uuid.uuid4())
@@ -155,11 +132,15 @@ async def enqueue_job(
         "instance_id": instance_id,
         "node_name": node_name,
         "payload": payload or {},
+        "node_by_name": node_by_name,
+        "connections_map": connections_map,
+        "sources_by_target": sources_by_target,
+        "workflow_id": workflow_id,
         "exec_id": exec_id,
         "created_at": int(time.time()),
     }
     # ensure task meta exists
-    await init_task_meta(instance_id, node_name, payload, exec_id)
+    await init_task_meta(instance_id, job["job_id"], node_name, payload, exec_id)
     await helpers_redis.redis.lpush(MAIN_QUEUE, json.dumps(job))
     logger.info("Enqueued job %s -> %s (exec_id=%s)", job["job_id"], node_name, exec_id)
 
@@ -178,8 +159,14 @@ async def decide_and_enqueue_next(
     - Else: use CONNECTIONS_MAP to find downstream nodes and enqueue them.
     - We propagate result into next payload as 'prev_result'.
     """
-    downstreams = CONNECTIONS_MAP.get(node_name, [])
-    print(f"Downstreams: {downstreams} for job {job.get('job_id')}")
+    node_by_name = job.get("node_by_name")
+    connections_map = job.get("connections_map")
+    sources_by_target = job.get("sources_by_target")
+    workflow_id = job.get("workflow_id") or None
+    downstreams = connections_map.get(node_name, [])
+    logger.info(
+        f"Downstreams: {downstreams} for job {job.get('job_id')}: node {node_name}"
+    )
     # handler-level hints
     if "chosen" in result and result.get("chosen"):
         chosen = result["chosen"]
@@ -193,6 +180,10 @@ async def decide_and_enqueue_next(
                 "prev_result": passed_result,
                 "item_id": payload.get("item_id") or None,
             },
+            node_by_name=node_by_name,
+            connections_map=connections_map,
+            sources_by_target=sources_by_target,
+            workflow_id=workflow_id,
         )
         return
 
@@ -202,11 +193,9 @@ async def decide_and_enqueue_next(
             # print(f"Enqueuing child {idx} for node {node_name} with payload: {cp}")
             # determine downstream target: assume workflow splits to parallel ai nodes (in example, SplitInBatches fans to two ai nodes)
             # For generic testing, we will look for configured downstreams of current node
-            print("Index of child:", idx)
-            downstreams = CONNECTIONS_MAP.get(node_name, [])
+            downstreams = connections_map.get(node_name, [])
             item_id = str(uuid.uuid4())  # unique item_id per child
             for target in downstreams:
-                print(f"Enqueuing child {idx} for node {node_name} to target {target}")
                 await enqueue_job(
                     instance_id,
                     target,
@@ -215,6 +204,10 @@ async def decide_and_enqueue_next(
                         "prev_result": cp,
                         "item_id": item_id,
                     },
+                    node_by_name=node_by_name,
+                    connections_map=connections_map,
+                    sources_by_target=sources_by_target,
+                    workflow_id=workflow_id,
                 )
         return
 
@@ -228,6 +221,10 @@ async def decide_and_enqueue_next(
                 "prev_result": result,
                 "item_id": payload.get("item_id") or None,
             },
+            node_by_name=node_by_name,
+            connections_map=connections_map,
+            sources_by_target=sources_by_target,
+            workflow_id=workflow_id,
         )
 
 
@@ -298,14 +295,17 @@ async def handle_job_raw(raw: str):
     instance_id = job.get("instance_id")
     node_name = job.get("node_name")
     exec_id = job.get("exec_id") or str(uuid.uuid4())
+    node_by_name = job.get("node_by_name")
+    sources_by_target = job.get("sources_by_target")
+    workflow_id = job.get("workflow_id") or None
 
     # Claim attempt via Redis SET NX
-    claimed = await claim_task_redis(instance_id, node_name, exec_id, ttl=300)
+    claimed = await claim_task_redis(instance_id, job_id, node_name, exec_id, ttl=300)
     if not claimed:
         # Another worker is executing this node for the same instance right now.
         # Instead of dropping the job (it was already popped from the queue), requeue it
         # so it can be retried once the claim is released/expired.
-        logger.debug("Claim failed for %s.%s; requeueing job", instance_id, node_name)
+        logger.info("Claim failed for %s.%s; requeueing job", instance_id, node_name)
         try:
             await helpers_redis.redis.lpush(MAIN_QUEUE, raw)
         except Exception:
@@ -321,7 +321,7 @@ async def handle_job_raw(raw: str):
     # subsequent set_task_success/set_task_failed compare against the same id.
     try:
         await helpers_redis.redis.hset(
-            task_meta_key(instance_id, node_name),
+            task_meta_key(instance_id, job_id, node_name),
             mapping={
                 "exec_id": exec_id,
                 "status": "running",
@@ -350,7 +350,7 @@ async def handle_job_raw(raw: str):
         start_ts = time.time()
         try:
             # decide handler based on workflow definition if node exists; else fallback heuristics
-            node_def = NODE_BY_NAME.get(node_name)
+            node_def = node_by_name.get(node_name)
             payload = job.get("payload", {}) or {}
             # print("Payload for job:", payload)
             # ensure each job has an item_id to group partials for merges
@@ -381,7 +381,7 @@ async def handle_job_raw(raw: str):
                         "subtype": subtype,
                         "instance_id": instance_id,
                         "node_name": node_name,
-                        "sources_by_target": SOURCES_BY_TARGET,
+                        "sources_by_target": sources_by_target,
                     }
                 )
             elif ntype == "control" and subtype == "if":
@@ -397,12 +397,15 @@ async def handle_job_raw(raw: str):
 
             timeout = float(payload.get("timeout", DEFAULT_TASK_TIMEOUT))
             result = await asyncio.wait_for(coro, timeout=timeout)
-            print(
-                f"Handler result (instance_id: {instance_id}, job_id: {job_id}): {result}",
+            end_ts = time.time()
+            duration = float(end_ts - start_ts)
+            logger.info(
+                f"Result node {node_name} (instance_id: {instance_id}, job: {job_id}): {result}",
             )
-            await set_task_success(instance_id, node_name, exec_id, result)
+            await set_task_success(
+                instance_id, job_id, node_name, exec_id, result, duration, workflow_id
+            )
             is_merge_node = ntype == "data-transform" and subtype == "merge"
-            print(f"Node {node_name} job {job_id} is merge node:", is_merge_node)
             if (is_merge_node and result is not None) or not is_merge_node:
                 await decide_and_enqueue_next(
                     instance_id, node_name, job, payload, result
@@ -414,12 +417,29 @@ async def handle_job_raw(raw: str):
             # )
 
         except asyncio.TimeoutError:
+            end_ts = time.time()
+            logger.error(
+                "Task timeout after %.1fs for %s.%s.%s",
+                float(end_ts - start_ts),
+                instance_id,
+                job_id,
+                node_name,
+            )
             return
         except Exception as e:
+            end_ts = time.time()
+            logger.error(
+                "Task error after %.1fs for %s.%s.%s: %s",
+                float(end_ts - start_ts),
+                instance_id,
+                job_id,
+                node_name,
+                str(e),
+            )
             return
         finally:
             # release claim (allow potential re-claim if retry scheduled)
-            await release_claim(instance_id, node_name)
+            await release_claim(instance_id, job_id, node_name)
 
 
 # ---------------- Delayed scheduler ----------------
@@ -459,6 +479,31 @@ async def main_loop():
                 if not res:
                     continue
                 _, raw = res
+                job = json.loads(raw)
+                workflow_id = job.get("workflow_id") or None
+                is_trigger_job = job.get("is_trigger_job") or False
+                # if trigger job with workflow_id, load workflow from database
+                if workflow_id and is_trigger_job:
+                    # load workflow from database if different from current
+                    # load workflow from database
+                    # assume we have a database client available as `database_client`
+                    wf_bundle = load_workflow_from_database(workflow_id)
+                    workflow_def = wf_bundle["raw"]
+                    node_by_name = wf_bundle["nodes"]
+                    connections_map = wf_bundle["connections"]
+                    sources_by_target = wf_bundle["sources_by_target"]
+                    job["workflow_def"] = workflow_def
+                    job["node_by_name"] = node_by_name
+                    job["connections_map"] = connections_map
+                    job["sources_by_target"] = sources_by_target
+                    job["is_trigger_job"] = False  # avoid re-loading
+                    logger.info(
+                        "Loaded workflow '%s' with %d nodes",
+                        workflow_def.get("name"),
+                        len(node_by_name),
+                    )
+                    # convert back to raw
+                    raw = json.dumps(job)
                 # spawn job handler (semaphore inside to limit concurrency)
                 asyncio.create_task(handle_job_raw(raw))
             except Exception:
@@ -470,34 +515,19 @@ async def main_loop():
 
 
 # ---------------- Setup & run ----------------
-def load_and_prepare():
-    global WORKFLOW_DEF, NODE_BY_NAME, CONNECTIONS_MAP, SOURCES_BY_TARGET
-    logger.info("Loading workflow from %s", WORKFLOW_FILE)
-    wf_bundle = load_workflow_from_file(WORKFLOW_FILE)
-    WORKFLOW_DEF = wf_bundle["raw"]
-    NODE_BY_NAME = wf_bundle["nodes"]
-    CONNECTIONS_MAP = wf_bundle["connections"]
-    SOURCES_BY_TARGET = wf_bundle["sources_by_target"]
-    logger.info(
-        "Loaded workflow '%s' with %d nodes",
-        WORKFLOW_DEF.get("name"),
-        len(NODE_BY_NAME),
-    )
-
-
-def load__prepare():
-    global WORKFLOW_DEF, NODE_BY_NAME, CONNECTIONS_MAP, SOURCES_BY_TARGET
-    logger.info("Loading workflow from %s", WORKFLOW_FILE)
-    wf_bundle = load_workflow_from_file(WORKFLOW_FILE)
-    WORKFLOW_DEF = wf_bundle["raw"]
-    NODE_BY_NAME = wf_bundle["nodes"]
-    CONNECTIONS_MAP = wf_bundle["connections"]
-    SOURCES_BY_TARGET = wf_bundle["sources_by_target"]
-    logger.info(
-        "Loaded workflow '%s' with %d nodes",
-        WORKFLOW_DEF.get("name"),
-        len(NODE_BY_NAME),
-    )
+# def load_and_prepare():
+#     global WORKFLOW_DEF, NODE_BY_NAME, CONNECTIONS_MAP, SOURCES_BY_TARGET
+#     logger.info("Loading workflow from %s", WORKFLOW_FILE)
+#     wf_bundle = load_workflow_from_file(WORKFLOW_FILE)
+#     WORKFLOW_DEF = wf_bundle["raw"]
+#     NODE_BY_NAME = wf_bundle["nodes"]
+#     CONNECTIONS_MAP = wf_bundle["connections"]
+#     SOURCES_BY_TARGET = wf_bundle["sources_by_target"]
+#     logger.info(
+#         "Loaded workflow '%s' with %d nodes",
+#         WORKFLOW_DEF.get("name"),
+#         len(NODE_BY_NAME),
+#     )
 
 
 def _signal_handler():
@@ -507,7 +537,7 @@ def _signal_handler():
 
 
 def run():
-    load_and_prepare()
+    # load_and_prepare()
     init_redis()
 
     # Đăng ký signal xử lý bằng signal.signal (portable, works on Windows)
