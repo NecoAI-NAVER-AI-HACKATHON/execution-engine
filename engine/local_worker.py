@@ -16,7 +16,6 @@ import json
 import signal
 import time
 import uuid
-import random
 from typing import Any, Dict, List, Optional
 
 from .utils.base import load_workflow_from_database
@@ -29,7 +28,6 @@ from .helpers.redis import (
     init_task_meta,
     release_claim,
     task_meta_key,
-    increment_attempts,
     set_task_success,
     set_task_failed,
 )
@@ -41,36 +39,16 @@ from .handlers.base import (
     handler_trigger,
 )
 from .configs.base import (
-    WORKFLOW_FILE,
     MAIN_QUEUE,
-    DELAYED_ZSET,
-    DLQ,
     PUBSUB_PREFIX,
     MAX_CONCURRENCY,
-    DELAYED_CHECK_INTERVAL,
     BRPOP_TIMEOUT,
-    BASE_BACKOFF_SECONDS,
-    MAX_BACKOFF_SECONDS,
     DEFAULT_TASK_TIMEOUT,
 )
 
 # ---------------- Globals ----------------
-# WORKFLOW_DEF: Dict[str, Any] = {}  # loaded workflow JSON
-# NODE_BY_NAME: Dict[str, Dict[str, Any]] = {}
-# CONNECTIONS_MAP: Dict[str, List[str]] = (
-#     {}
-# )  # node_name -> list of downstream nodes (main path)
-# RESULT_BY_NODE_NAME: Dict[str, Any] = {}  # optional cache of last results per node
 SHUTDOWN = False
 sema = asyncio.Semaphore(MAX_CONCURRENCY)
-
-
-# ---------------- Utility ----------------
-def compute_backoff(attempts: int) -> float:
-    backoff = BASE_BACKOFF_SECONDS * (2 ** (attempts - 1))
-    backoff = min(backoff, MAX_BACKOFF_SECONDS)
-    jitter = random.uniform(0, backoff * 0.1)
-    return backoff + jitter
 
 
 # Hàm này dùng để xuất bản sự kiện lên kênh pubsub của Redis
@@ -82,36 +60,6 @@ async def publish_event(instance_id: str, event: Dict[str, Any]):
         await helpers_redis.redis.publish(channel, payload)
     except Exception:
         logger.exception("publish_event failed")
-
-
-# ---------------- Workflow file loader ----------------
-def load_workflow_from_file(path: str) -> Dict[str, Any]:
-    with open(path, "r", encoding="utf-8") as f:
-        wf = json.load(f)
-    # build helper maps
-    nodes = {n["name"]: n for n in wf.get("nodes", [])}
-    # parse connections: workflow.json format uses connections array of objects with "main" arrays etc.
-    conn_map: Dict[str, List[str]] = {}
-    for conn in wf.get("connections", []):
-        main = conn.get("main", [])
-        for group in main:
-            for edge in group:
-                src = edge.get("sourceNode")
-                tgt = edge.get("targetNode")
-                # append mapping
-                conn_map.setdefault(src, []).append(tgt)
-        # ignore sub connections for now or store separately if needed
-    # precompute reverse mapping (target -> list of sources)
-    rev = {}
-    for s, tgts in conn_map.items():
-        for t in tgts:
-            rev.setdefault(t, []).append(s)
-    return {
-        "raw": wf,
-        "nodes": nodes,
-        "connections": conn_map,
-        "sources_by_target": rev,
-    }
 
 
 # ---------------- Enqueue helper ----------------
@@ -226,66 +174,6 @@ async def decide_and_enqueue_next(
             sources_by_target=sources_by_target,
             workflow_id=workflow_id,
         )
-
-
-# ---------------- Failure handling ----------------
-async def handle_failure_and_retry(
-    instance_id: str, node_name: str, job: Dict[str, Any], error: Exception
-):
-    logger.exception(
-        "Task failed instance=%s node=%s error=%s", instance_id, node_name, error
-    )
-    attempts = await increment_attempts(instance_id, node_name)
-    max_attempts = int(
-        (
-            await helpers_redis.redis.hget(
-                task_meta_key(instance_id, node_name), "max_attempts"
-            )
-        )
-        or 3
-    )
-    # schedule retry or DLQ
-    if attempts < max_attempts:
-        backoff = compute_backoff(attempts)
-        ready_at = time.time() + backoff
-        job["exec_id"] = str(uuid.uuid4())
-        await helpers_redis.redis.zadd(DELAYED_ZSET, {json.dumps(job): ready_at})
-        await publish_event(
-            instance_id,
-            {
-                "type": "task_retry",
-                "node": node_name,
-                "attempts": attempts,
-                "backoff": backoff,
-            },
-        )
-        logger.info(
-            "Scheduled retry for %s.%s after %.1fs (attempt %d/%d)",
-            instance_id,
-            node_name,
-            backoff,
-            attempts,
-            max_attempts,
-        )
-    else:
-        await set_task_failed(instance_id, node_name, job.get("exec_id"), str(error))
-        await helpers_redis.redis.lpush(DLQ, json.dumps(job))
-        await publish_event(
-            instance_id,
-            {"type": "task_failed", "node": node_name, "attempts": attempts},
-        )
-        logger.warning(
-            "Moved to DLQ %s.%s after %d attempts", instance_id, node_name, attempts
-        )
-
-
-# Precompute reverse mapping (target -> list of sources)
-# def build_sources_by_target(conn_map):
-#     rev = {}
-#     for s, tgts in conn_map.items():
-#         for t in tgts:
-#             rev.setdefault(t, []).append(s)
-#     return rev
 
 
 # ---------------- Core: handle_job ----------------
@@ -417,6 +305,9 @@ async def handle_job_raw(raw: str):
             # )
 
         except asyncio.TimeoutError:
+            await set_task_failed(
+                instance_id, job_id, node_name, exec_id, "timeout", workflow_id
+            )
             end_ts = time.time()
             logger.error(
                 "Task timeout after %.1fs for %s.%s.%s",
@@ -427,6 +318,9 @@ async def handle_job_raw(raw: str):
             )
             return
         except Exception as e:
+            await set_task_failed(
+                instance_id, job_id, node_name, exec_id, str(e), workflow_id
+            )
             end_ts = time.time()
             logger.error(
                 "Task error after %.1fs for %s.%s.%s: %s",
@@ -440,30 +334,6 @@ async def handle_job_raw(raw: str):
         finally:
             # release claim (allow potential re-claim if retry scheduled)
             await release_claim(instance_id, job_id, node_name)
-
-
-# ---------------- Delayed scheduler ----------------
-async def delayed_scheduler():
-    logger.info("Delayed scheduler started")
-    while not SHUTDOWN:
-        try:
-            now = time.time()
-            members = await helpers_redis.redis.zrangebyscore(
-                DELAYED_ZSET, min=-1, max=now, start=0, num=50
-            )
-            if members:
-                # remove & move to main queue
-                pipe = helpers_redis.redis.pipeline()
-                for m in members:
-                    pipe.zrem(DELAYED_ZSET, m)
-                await pipe.execute()
-                for m in members:
-                    await helpers_redis.redis.lpush(MAIN_QUEUE, m)
-                logger.info("Moved %d delayed jobs -> main queue", len(members))
-            await asyncio.sleep(DELAYED_CHECK_INTERVAL)
-        except Exception:
-            logger.exception("Delayed scheduler error")
-            await asyncio.sleep(DELAYED_CHECK_INTERVAL)
 
 
 # ---------------- Main loop ----------------
@@ -512,22 +382,6 @@ async def main_loop():
     finally:
         # sched.cancel()
         logger.info("Worker main loop stopped")
-
-
-# ---------------- Setup & run ----------------
-# def load_and_prepare():
-#     global WORKFLOW_DEF, NODE_BY_NAME, CONNECTIONS_MAP, SOURCES_BY_TARGET
-#     logger.info("Loading workflow from %s", WORKFLOW_FILE)
-#     wf_bundle = load_workflow_from_file(WORKFLOW_FILE)
-#     WORKFLOW_DEF = wf_bundle["raw"]
-#     NODE_BY_NAME = wf_bundle["nodes"]
-#     CONNECTIONS_MAP = wf_bundle["connections"]
-#     SOURCES_BY_TARGET = wf_bundle["sources_by_target"]
-#     logger.info(
-#         "Loaded workflow '%s' with %d nodes",
-#         WORKFLOW_DEF.get("name"),
-#         len(NODE_BY_NAME),
-#     )
 
 
 def _signal_handler():
