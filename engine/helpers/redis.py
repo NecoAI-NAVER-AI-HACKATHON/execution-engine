@@ -11,9 +11,9 @@ from pathlib import Path
 
 import redis.asyncio as aioredis
 
-from .logger import logger
-from ..configs.base import REDIS_DSN
-from ..helpers.database_client import PostgresClient
+from engine.helpers.logger import logger
+from engine.configs.base import REDIS_DSN
+from engine.helpers.database_client import PostgresClient
 
 load_dotenv()
 
@@ -351,7 +351,7 @@ async def set_task_success(
     try:
         asyncio.create_task(_persist_task_log(task_log_record))
         # also persist to Postgres in background
-        asyncio.create_task(_persist_task_log_db(task_log_record, workflow_id))
+        # asyncio.create_task(_persist_task_log_db(task_log_record, workflow_id))
     except Exception:
         logger.exception("Failed to schedule task log persistence")
 
@@ -476,9 +476,9 @@ async def _persist_task_log_db(record: Dict[str, Any], workflow_id: str) -> None
 
 
 async def set_task_failed(
-    instance_id: str, node_name: str, exec_id: str, last_error: str
+    instance_id: str, job_id: str, node_name: str, exec_id: str, last_error: str
 ):
-    key = task_meta_key(instance_id, node_name)
+    key = task_meta_key(instance_id, job_id, node_name)
     cur_exec = await redis.hget(key, "exec_id")
     if cur_exec != exec_id:
         logger.warning(

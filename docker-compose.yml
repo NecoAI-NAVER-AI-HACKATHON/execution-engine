@@ -1,15 +1,45 @@
-services:  
+version: '3.8'
+
+services:
   redis:
     image: redis:7-alpine
     ports:
       - '6379:6379'
     volumes:
-      - redis:/data
+      - redis_data:/data
     healthcheck:
-      test: redis-cli ping
-      interval: 1s
-      timeout: 3s
-      retries: 30
-      
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - app_network
+
+  worker: # Đổi tên service thành worker theo ý bạn
+    build: .
+    container_name: engine_worker
+    restart: unless-stopped
+    
+    # Load biến môi trường từ file .env
+    # Đảm bảo trong file .env của bạn có dòng: REDIS_URL=redis://redis:6379/0
+    env_file:
+      - .env
+    
+    volumes:
+      - ./:/app
+    
+    # Lệnh chạy chính
+    command: ["python", "-m", "engine.local_worker"]
+    
+    # --- CÁC PHẦN QUAN TRỌNG KHÔNG ĐƯỢC BỎ ---
+    depends_on:
+      redis:
+        condition: service_healthy # Chỉ chạy worker khi Redis đã xanh (healthy)
+    networks:
+      - app_network # Cùng mạng với Redis mới kết nối được
+
 volumes:
-  redis:
+  redis_data:
+
+networks:
+  app_network:

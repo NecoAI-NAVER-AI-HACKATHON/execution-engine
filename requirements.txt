@@ -7,3 +7,5 @@ sqlmodel==0.0.27
 uvicorn==0.38.0
 google-api-python-client
 redis
+pandas
+requests

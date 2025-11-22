@@ -1,91 +1,32 @@
 [
 	{
-		"instance_id": "c00621b2-5588-4898-b58b-2758de856dd5",
-		"job_id": "75f8766e-c43f-4492-9f83-2fd376965e22",
+		"instance_id": "7d1fb7e0-9aff-4303-91d9-4664ace0ebb1",
+		"job_id": "4d36e56a-cb86-449a-a6b1-6d504575683b",
 		"node_name": "DailyTrigger",
 		"item_id": "",
-		"duration": "0.10515046119689941",
+		"updated_at": "2025-11-22T04:14:16.080882+00:00",
+		"result": {
+			"triggered": true
+		},
+		"status": "success",
 		"payload": {
 			"trigger": "manual",
-			"timestamp": "2025-11-20T04:09:05.411860+00:00",
+			"timestamp": "2025-11-22T04:13:54.006968+00:00",
 			"mode": {
 				"mode": "daily",
 				"dailyTime": "12:00:00"
 			},
 			"timezone": "Asia/Ho_Chi_Minh"
 		},
-		"exec_id": "9a9308b9-7e40-4826-8c5f-508a097d29a8",
-		"status": "success",
-		"updated_at": "2025-11-20T04:09:27.362963+00:00",
-		"result": {
-			"triggered": true,
-			"payload": {
-				"trigger": "manual",
-				"timestamp": "2025-11-20T04:09:05.411860+00:00",
-				"mode": {
-					"mode": "daily",
-					"dailyTime": "12:00:00"
-				},
-				"timezone": "Asia/Ho_Chi_Minh",
-				"inputSchema": {},
-				"outputSchema": {
-					"type": "object",
-					"properties": {
-						"timestamp": {
-							"type": "string"
-						},
-						"nextRunTime": {
-							"type": "string"
-						},
-						"runCount": {
-							"type": "number"
-						}
-					}
-				}
-			}
-		}
+		"duration": "3.981590270996094e-05",
+		"exec_id": "a298268a-4665-438a-95c4-311692415b76"
 	},
 	{
-		"instance_id": "c00621b2-5588-4898-b58b-2758de856dd5",
-		"job_id": "e533cdf8-dfcf-4214-beee-6f7295930db0",
+		"instance_id": "7d1fb7e0-9aff-4303-91d9-4664ace0ebb1",
+		"job_id": "3b678abb-c71a-4c5a-bc54-b84ff5d4caa3",
 		"node_name": "ExcelReader",
 		"item_id": "",
-		"attempts": "0",
-		"payload": {
-			"from_node": "DailyTrigger",
-			"prev_result": {
-				"triggered": true,
-				"payload": {
-					"trigger": "manual",
-					"timestamp": "2025-11-20T04:09:05.411860+00:00",
-					"mode": {
-						"mode": "daily",
-						"dailyTime": "12:00:00"
-					},
-					"timezone": "Asia/Ho_Chi_Minh",
-					"inputSchema": {},
-					"outputSchema": {
-						"type": "object",
-						"properties": {
-							"timestamp": {
-								"type": "string"
-							},
-							"nextRunTime": {
-								"type": "string"
-							},
-							"runCount": {
-								"type": "number"
-							}
-						}
-					}
-				}
-			},
-			"item_id": null
-		},
-		"duration": "2.95356822013855",
-		"exec_id": "f26039dc-aec7-4db7-980d-432bd2fa43c1",
-		"status": "success",
-		"updated_at": "2025-11-20T04:09:51.392937+00:00",
+		"updated_at": "2025-11-22T04:14:39.845119+00:00",
 		"result": [
 			{
 				"client_email": "alice.nguyen@example.com",
@@ -99,13 +40,42 @@
 				"feedback": "Excellent translation quality! Works great with Papago API.",
 				"date": "2025-11-02"
 			}
-		]
+		],
+		"status": "success",
+		"attempts": "0",
+		"payload": {
+			"from_node": "DailyTrigger",
+			"prev_result": {
+				"triggered": true
+			},
+			"item_id": null
+		},
+		"exec_id": "b9f72a4f-b160-4700-9c2d-ffe5f9dec066",
+		"duration": "2.688370943069458"
 	},
 	{
-		"instance_id": "c00621b2-5588-4898-b58b-2758de856dd5",
-		"job_id": "24abc047-1f9b-437b-a3a6-e36f710f78b4",
+		"instance_id": "7d1fb7e0-9aff-4303-91d9-4664ace0ebb1",
+		"job_id": "f5baa0d5-a9ed-4e14-bad5-b04e6e62f07a",
 		"node_name": "SplitInBatches",
 		"item_id": "",
+		"updated_at": "2025-11-22T04:14:39.856683+00:00",
+		"result": {
+			"children": [
+				{
+					"client_email": "alice.nguyen@example.com",
+					"image": "https://www.notta.ai/pictures/ai-text-summarizer-02.png",
+					"feedback": "The AI-generated summaries are accurate but sometimes too brief.",
+					"date": "2025-11-01"
+				},
+				{
+					"client_email": "bao.tran@example.com",
+					"image": "https://www.linguise.com/wp-content/uploads/2025/07/FI_Is-Papago-safe-to-use-A-deep-dive-into-the-app_s-security-and-privacy-2048x853.png",
+					"feedback": "Excellent translation quality! Works great with Papago API.",
+					"date": "2025-11-02"
+				}
+			]
+		},
+		"status": "success",
 		"attempts": "0",
 		"payload": {
 			"from_node": "ExcelReader",
@@ -125,60 +95,23 @@
 			],
 			"item_id": null
 		},
-		"duration": "0.0003504753112792969",
-		"exec_id": "ceed5872-6048-4fc7-8f4a-b8847a6f8523",
-		"status": "success",
-		"updated_at": "2025-11-20T04:09:51.404661+00:00",
-		"result": {
-			"children": [
-				{
-					"client_email": "alice.nguyen@example.com",
-					"image": "https://www.notta.ai/pictures/ai-text-summarizer-02.png",
-					"feedback": "The AI-generated summaries are accurate but sometimes too brief.",
-					"date": "2025-11-01"
-				},
-				{
-					"client_email": "bao.tran@example.com",
-					"image": "https://www.linguise.com/wp-content/uploads/2025/07/FI_Is-Papago-safe-to-use-A-deep-dive-into-the-app_s-security-and-privacy-2048x853.png",
-					"feedback": "Excellent translation quality! Works great with Papago API.",
-					"date": "2025-11-02"
-				}
-			]
-		}
+		"exec_id": "fc6a0806-fb3d-481b-aa2e-6a4526428811",
+		"duration": "0.0003688335418701172"
 	},
 	{
-		"instance_id": "c00621b2-5588-4898-b58b-2758de856dd5",
-		"job_id": "72036c3f-bd37-411e-8c60-5e27564df8d9",
+		"instance_id": "7d1fb7e0-9aff-4303-91d9-4664ace0ebb1",
+		"job_id": "dfd78ea0-7262-47f8-9a55-5fd502513352",
 		"node_name": "NaverImageAnalyze",
-		"item_id": "29595caa-772b-4aae-961b-6fd0d935463d",
-		"attempts": "0",
-		"payload": {
-			"from_node": "SplitInBatches",
-			"prev_result": {
-				"client_email": "alice.nguyen@example.com",
-				"image": "https://www.notta.ai/pictures/ai-text-summarizer-02.png",
-				"feedback": "The AI-generated summaries are accurate but sometimes too brief.",
-				"date": "2025-11-01"
-			},
-			"item_id": "29595caa-772b-4aae-961b-6fd0d935463d"
-		},
-		"duration": "7.65186619758606",
-		"exec_id": "77f77b29-ea69-470f-88f5-a66126e02d43",
-		"status": "success",
-		"updated_at": "2025-11-20T04:09:59.074338+00:00",
+		"item_id": "f4b79ce8-5dc4-43df-a1ef-769cbf54069a",
+		"updated_at": "2025-11-22T04:14:49.185070+00:00",
 		"result": {
 			"feedback_type": "Feature Enhancement",
-			"feedback_name": "AI Summarizing Tool Feedback",
-			"description": "Improving the AI summarizing tool's performance and adding more capabilities based on user experience.",
+			"feedback_name": "Improving Summarization Accuracy",
+			"description": "Feedback suggesting improvements to enhance the accuracy of summaries generated by the AI tool.",
 			"team": "Product Management",
 			"team_email": "product.management@company.com"
-		}
-	},
-	{
-		"instance_id": "c00621b2-5588-4898-b58b-2758de856dd5",
-		"job_id": "92b1e870-076f-45eb-856d-cf17b2d85874",
-		"node_name": "NaverTextAnalyze",
-		"item_id": "29595caa-772b-4aae-961b-6fd0d935463d",
+		},
+		"status": "success",
 		"attempts": "0",
 		"payload": {
 			"from_node": "SplitInBatches",
@@ -188,22 +121,52 @@
 				"feedback": "The AI-generated summaries are accurate but sometimes too brief.",
 				"date": "2025-11-01"
 			},
-			"item_id": "29595caa-772b-4aae-961b-6fd0d935463d"
+			"item_id": "f4b79ce8-5dc4-43df-a1ef-769cbf54069a"
 		},
-		"duration": "3.305121898651123",
-		"exec_id": "947d9259-4e09-4556-a879-5f7e49532d93",
-		"status": "success",
-		"updated_at": "2025-11-20T04:10:44.469488+00:00",
-		"result": {
-			"problem": "The user is asking for a structured analysis of their provided customer feedback, but no specific feedback was given to analyze.",
-			"solution": "In order to provide a proper response, I need actual customer feedback text from the user. Once that's provided, I can then extract the problem and solution from it."
-		}
+		"exec_id": "c8bd8512-ed60-4153-8b1b-c2cc063c2283",
+		"duration": "9.31548261642456"
 	},
 	{
-		"instance_id": "c00621b2-5588-4898-b58b-2758de856dd5",
-		"job_id": "57915a6a-a054-490f-936d-f5e291374ab9",
+		"instance_id": "7d1fb7e0-9aff-4303-91d9-4664ace0ebb1",
+		"job_id": "6e348dac-7aed-4e8e-b6f9-57c83ecc6c04",
+		"node_name": "NaverTextAnalyze",
+		"item_id": "f4b79ce8-5dc4-43df-a1ef-769cbf54069a",
+		"updated_at": "2025-11-22T04:15:13.441435+00:00",
+		"result": {
+			"problem": "The user requested for a specific output format but didn't provide any actual feedback to analyze.",
+			"solution": "Instruct the user to provide the actual customer feedback they want analyzed, as no analysis can be performed without it."
+		},
+		"status": "success",
+		"attempts": "0",
+		"payload": {
+			"from_node": "SplitInBatches",
+			"prev_result": {
+				"client_email": "alice.nguyen@example.com",
+				"image": "https://www.notta.ai/pictures/ai-text-summarizer-02.png",
+				"feedback": "The AI-generated summaries are accurate but sometimes too brief.",
+				"date": "2025-11-01"
+			},
+			"item_id": "f4b79ce8-5dc4-43df-a1ef-769cbf54069a"
+		},
+		"exec_id": "39addf9e-a576-4422-bbb8-1beb0b315fba",
+		"duration": "3.19922137260437"
+	},
+	{
+		"instance_id": "7d1fb7e0-9aff-4303-91d9-4664ace0ebb1",
+		"job_id": "2badc2bd-9a17-4f60-8a2f-7a9f07d0ad52",
 		"node_name": "NaverImageAnalyze",
-		"item_id": "0361318c-24f2-4d6e-b223-eddc632ef2ab",
+		"item_id": "2ca36d70-1539-4e50-99f2-8c449ba5be34",
+		"updated_at": "2025-11-22T04:16:04.696829+00:00",
+		"result": [
+			{
+				"feedback_type": "Customer Feedback",
+				"feedback_name": "General Customer Feedback",
+				"description": "Feedback from users regarding their experience with the product.",
+				"team": "Customer Support",
+				"team_email": "support.tier1@company.com"
+			}
+		],
+		"status": "success",
 		"attempts": "0",
 		"payload": {
 			"from_node": "SplitInBatches",
@@ -213,58 +176,55 @@
 				"feedback": "Excellent translation quality! Works great with Papago API.",
 				"date": "2025-11-02"
 			},
-			"item_id": "0361318c-24f2-4d6e-b223-eddc632ef2ab"
+			"item_id": "2ca36d70-1539-4e50-99f2-8c449ba5be34"
 		},
-		"duration": "24.252636909484863",
-		"exec_id": "cfa96cc2-adc0-4a08-a419-6e338d89ad69",
-		"status": "success",
-		"updated_at": "2025-11-20T04:11:29.814004+00:00",
-		"result": {
-			"feedback_type": "Security & User Experience Feedback",
-			"feedback_name": "Secure Connection and User Interface Issues",
-			"description": "Feedback regarding the secure connection status displayed while using Papago services and potential improvements or issues with the user interface.",
-			"team": "Product Management",
-			"team_email": "product.management@company.com"
-		}
+		"exec_id": "3833012a-148c-4596-a942-9da6d7d92b64",
+		"duration": "9.117123126983643"
 	},
 	{
-		"instance_id": "c00621b2-5588-4898-b58b-2758de856dd5",
-		"job_id": "a4d4b927-2cbf-48f5-9aa5-af08f8b4728a",
+		"instance_id": "7d1fb7e0-9aff-4303-91d9-4664ace0ebb1",
+		"job_id": "95f4fcd4-1c36-496a-9a63-20da0211a507",
 		"node_name": "CheckTeamCondition",
-		"item_id": "29595caa-772b-4aae-961b-6fd0d935463d",
-		"attempts": "0",
-		"payload": {
-			"from_node": "NaverImageAnalyze",
-			"prev_result": {
-				"feedback_type": "Feature Enhancement",
-				"feedback_name": "AI Summarizing Tool Feedback",
-				"description": "Improving the AI summarizing tool's performance and adding more capabilities based on user experience.",
-				"team": "Product Management",
-				"team_email": "product.management@company.com"
-			},
-			"item_id": "29595caa-772b-4aae-961b-6fd0d935463d"
-		},
-		"duration": "0.00022912025451660156",
-		"exec_id": "b29919c1-1740-4e67-a9d5-13e14fc4a2b8",
-		"status": "success",
-		"updated_at": "2025-11-20T04:11:29.817374+00:00",
+		"item_id": "f4b79ce8-5dc4-43df-a1ef-769cbf54069a",
+		"updated_at": "2025-11-22T04:16:04.698660+00:00",
 		"result": {
 			"chosen": "MergeData",
 			"condition_result": false,
 			"passed_result": {
 				"feedback_type": "Feature Enhancement",
-				"feedback_name": "AI Summarizing Tool Feedback",
-				"description": "Improving the AI summarizing tool's performance and adding more capabilities based on user experience.",
+				"feedback_name": "Improving Summarization Accuracy",
+				"description": "Feedback suggesting improvements to enhance the accuracy of summaries generated by the AI tool.",
 				"team": "Product Management",
 				"team_email": "product.management@company.com"
 			}
-		}
+		},
+		"status": "success",
+		"attempts": "0",
+		"payload": {
+			"from_node": "NaverImageAnalyze",
+			"prev_result": {
+				"feedback_type": "Feature Enhancement",
+				"feedback_name": "Improving Summarization Accuracy",
+				"description": "Feedback suggesting improvements to enhance the accuracy of summaries generated by the AI tool.",
+				"team": "Product Management",
+				"team_email": "product.management@company.com"
+			},
+			"item_id": "f4b79ce8-5dc4-43df-a1ef-769cbf54069a"
+		},
+		"exec_id": "369bb7d2-7dcc-4c6a-ac15-8b9a280f98bd",
+		"duration": "0.0005342960357666016"
 	},
 	{
-		"instance_id": "c00621b2-5588-4898-b58b-2758de856dd5",
-		"job_id": "d0607291-8908-4df8-8198-ae7e1196b232",
+		"instance_id": "7d1fb7e0-9aff-4303-91d9-4664ace0ebb1",
+		"job_id": "3cd4ba0c-b742-454c-9721-c9b9d6ca6e52",
 		"node_name": "NaverTextAnalyze",
-		"item_id": "0361318c-24f2-4d6e-b223-eddc632ef2ab",
+		"item_id": "2ca36d70-1539-4e50-99f2-8c449ba5be34",
+		"updated_at": "2025-11-22T04:16:07.776043+00:00",
+		"result": {
+			"problem": "The user requested for a specific output format but didn't provide any actual customer feedback to analyze.",
+			"solution": "In order to assist the user, I need to be provided with actual customer feedback text. Once that is given, I can then analyze it and present the problems and solutions in the required JSON format."
+		},
+		"status": "success",
 		"attempts": "0",
 		"payload": {
 			"from_node": "SplitInBatches",
@@ -274,209 +234,123 @@
 				"feedback": "Excellent translation quality! Works great with Papago API.",
 				"date": "2025-11-02"
 			},
-			"item_id": "0361318c-24f2-4d6e-b223-eddc632ef2ab"
+			"item_id": "2ca36d70-1539-4e50-99f2-8c449ba5be34"
 		},
-		"duration": "3.1922435760498047",
-		"exec_id": "058662f6-37b1-444b-87f0-732a81c52f57",
-		"status": "success",
-		"updated_at": "2025-11-20T04:11:33.014564+00:00",
-		"result": {
-			"problem": "The customer is asking for analysis of their feedback but not providing any specific comment to analyze.",
-			"solution": "In order to provide a meaningful analysis, the user needs to provide the actual customer feedback they want analyzed. Once provided, I can extract the problem and propose a solution as requested."
-		}
+		"exec_id": "2308e6d3-dba3-4050-a988-a91442132f1b",
+		"duration": "3.070777416229248"
 	},
 	{
-		"instance_id": "c00621b2-5588-4898-b58b-2758de856dd5",
-		"job_id": "a2fda4bb-1e25-4e5a-a31e-15346bd6f6d2",
-		"node_name": "MergeData",
-		"item_id": "29595caa-772b-4aae-961b-6fd0d935463d",
-		"attempts": "0",
-		"payload": {
-			"from_node": "SplitInBatches",
-			"prev_result": {
-				"client_email": "alice.nguyen@example.com",
-				"image": "https://www.notta.ai/pictures/ai-text-summarizer-02.png",
-				"feedback": "The AI-generated summaries are accurate but sometimes too brief.",
-				"date": "2025-11-01"
-			},
-			"item_id": "29595caa-772b-4aae-961b-6fd0d935463d"
-		},
-		"duration": "48.55827975273132",
-		"exec_id": "97f79eb2-6a25-484e-91f3-ac6316d1fe78",
-		"status": "success",
-		"updated_at": "2025-11-20T04:11:33.039634+00:00",
-		"result": null
-	},
-	{
-		"instance_id": "c00621b2-5588-4898-b58b-2758de856dd5",
-		"job_id": "becb41f3-8a2f-4b05-af40-0eb543a9800f",
+		"instance_id": "7d1fb7e0-9aff-4303-91d9-4664ace0ebb1",
+		"job_id": "194d8e37-054f-47ad-874b-b020e1060e6e",
 		"node_name": "CheckTeamCondition",
-		"item_id": "0361318c-24f2-4d6e-b223-eddc632ef2ab",
-		"attempts": "0",
-		"payload": {
-			"from_node": "NaverImageAnalyze",
-			"prev_result": {
-				"feedback_type": "Security & User Experience Feedback",
-				"feedback_name": "Secure Connection and User Interface Issues",
-				"description": "Feedback regarding the secure connection status displayed while using Papago services and potential improvements or issues with the user interface.",
-				"team": "Product Management",
-				"team_email": "product.management@company.com"
-			},
-			"item_id": "0361318c-24f2-4d6e-b223-eddc632ef2ab"
-		},
-		"duration": "0.00032830238342285156",
-		"exec_id": "c32555ff-1a88-4840-a83c-25efbf56d6f5",
-		"status": "success",
-		"updated_at": "2025-11-20T04:11:33.053626+00:00",
+		"item_id": "2ca36d70-1539-4e50-99f2-8c449ba5be34",
+		"updated_at": "2025-11-22T04:16:07.808079+00:00",
 		"result": {
 			"chosen": "MergeData",
 			"condition_result": false,
 			"passed_result": {
-				"feedback_type": "Security & User Experience Feedback",
-				"feedback_name": "Secure Connection and User Interface Issues",
-				"description": "Feedback regarding the secure connection status displayed while using Papago services and potential improvements or issues with the user interface.",
-				"team": "Product Management",
-				"team_email": "product.management@company.com"
+				"feedback_type": "Customer Feedback",
+				"feedback_name": "General Customer Feedback",
+				"description": "Feedback from users regarding their experience with the product.",
+				"team": "Customer Support",
+				"team_email": "support.tier1@company.com"
 			}
-		}
-	},
-	{
-		"instance_id": "c00621b2-5588-4898-b58b-2758de856dd5",
-		"job_id": "4d1bba7b-7c50-41ef-bc73-9af02b53e5d4",
-		"node_name": "MergeData",
-		"item_id": "0361318c-24f2-4d6e-b223-eddc632ef2ab",
+		},
+		"status": "success",
 		"attempts": "0",
 		"payload": {
-			"from_node": "SplitInBatches",
-			"prev_result": {
-				"client_email": "bao.tran@example.com",
-				"image": "https://www.linguise.com/wp-content/uploads/2025/07/FI_Is-Papago-safe-to-use-A-deep-dive-into-the-app_s-security-and-privacy-2048x853.png",
-				"feedback": "Excellent translation quality! Works great with Papago API.",
-				"date": "2025-11-02"
-			},
-			"item_id": "0361318c-24f2-4d6e-b223-eddc632ef2ab"
+			"from_node": "NaverImageAnalyze",
+			"prev_result": [
+				{
+					"feedback_type": "Customer Feedback",
+					"feedback_name": "General Customer Feedback",
+					"description": "Feedback from users regarding their experience with the product.",
+					"team": "Customer Support",
+					"team_email": "support.tier1@company.com"
+				}
+			],
+			"item_id": "2ca36d70-1539-4e50-99f2-8c449ba5be34"
 		},
-		"duration": "0.04844474792480469",
-		"exec_id": "7e6d3603-3bb8-4906-b255-1ceaa750a0ca",
-		"status": "success",
-		"updated_at": "2025-11-20T04:11:33.078543+00:00",
-		"result": null
+		"exec_id": "70d89941-7520-4dd4-8de7-7b63a117d7fe",
+		"duration": "0.0003304481506347656"
 	},
 	{
-		"instance_id": "c00621b2-5588-4898-b58b-2758de856dd5",
-		"job_id": "8da06e3e-fa14-4622-9072-f83fd094d7cd",
+		"instance_id": "7d1fb7e0-9aff-4303-91d9-4664ace0ebb1",
+		"job_id": "d14ac27d-417a-44ad-bf2d-b26c1569f8f3",
 		"node_name": "MergeData",
-		"item_id": "29595caa-772b-4aae-961b-6fd0d935463d",
-		"attempts": "0",
-		"payload": {
-			"from_node": "NaverTextAnalyze",
-			"prev_result": {
-				"problem": "The user is asking for a structured analysis of their provided customer feedback, but no specific feedback was given to analyze.",
-				"solution": "In order to provide a proper response, I need actual customer feedback text from the user. Once that's provided, I can then extract the problem and solution from it."
-			},
-			"item_id": "29595caa-772b-4aae-961b-6fd0d935463d"
-		},
-		"duration": "0.06146407127380371",
-		"exec_id": "7b57bb27-0596-420e-a503-c79ff3850dab",
-		"status": "success",
-		"updated_at": "2025-11-20T04:11:54.142501+00:00",
+		"item_id": "f4b79ce8-5dc4-43df-a1ef-769cbf54069a",
+		"updated_at": "2025-11-22T04:16:07.838229+00:00",
 		"result": {
 			"client_email": "alice.nguyen@example.com",
 			"image": "https://www.notta.ai/pictures/ai-text-summarizer-02.png",
 			"feedback": "The AI-generated summaries are accurate but sometimes too brief.",
 			"date": "2025-11-01",
 			"feedback_type": "Feature Enhancement",
-			"feedback_name": "AI Summarizing Tool Feedback",
-			"description": "Improving the AI summarizing tool's performance and adding more capabilities based on user experience.",
+			"feedback_name": "Improving Summarization Accuracy",
+			"description": "Feedback suggesting improvements to enhance the accuracy of summaries generated by the AI tool.",
 			"team": "Product Management",
 			"team_email": "product.management@company.com",
-			"problem": "The user is asking for a structured analysis of their provided customer feedback, but no specific feedback was given to analyze.",
-			"solution": "In order to provide a proper response, I need actual customer feedback text from the user. Once that's provided, I can then extract the problem and solution from it."
-		}
-	},
-	{
-		"instance_id": "c00621b2-5588-4898-b58b-2758de856dd5",
-		"job_id": "5df8da8e-af38-409c-919e-8b8329c63d91",
-		"node_name": "MergeData",
-		"item_id": "29595caa-772b-4aae-961b-6fd0d935463d",
+			"problem": "The user requested for a specific output format but didn't provide any actual feedback to analyze.",
+			"solution": "Instruct the user to provide the actual customer feedback they want analyzed, as no analysis can be performed without it."
+		},
+		"status": "success",
 		"attempts": "0",
 		"payload": {
 			"from_node": "CheckTeamCondition",
 			"prev_result": {
 				"feedback_type": "Feature Enhancement",
-				"feedback_name": "AI Summarizing Tool Feedback",
-				"description": "Improving the AI summarizing tool's performance and adding more capabilities based on user experience.",
+				"feedback_name": "Improving Summarization Accuracy",
+				"description": "Feedback suggesting improvements to enhance the accuracy of summaries generated by the AI tool.",
 				"team": "Product Management",
 				"team_email": "product.management@company.com"
 			},
-			"item_id": "29595caa-772b-4aae-961b-6fd0d935463d"
+			"item_id": "f4b79ce8-5dc4-43df-a1ef-769cbf54069a"
 		},
-		"duration": "21.091586351394653",
-		"exec_id": "345339b7-a8d7-46ab-acff-ecb98523b43b",
-		"status": "success",
-		"updated_at": "2025-11-20T04:11:54.149834+00:00",
-		"result": null
+		"exec_id": "47bdf627-b6f9-434f-a97b-e95b10363881",
+		"duration": "0.02580857276916504"
 	},
 	{
-		"instance_id": "c00621b2-5588-4898-b58b-2758de856dd5",
-		"job_id": "4c92a654-9664-4649-9030-fef9ab40bfd6",
+		"instance_id": "7d1fb7e0-9aff-4303-91d9-4664ace0ebb1",
+		"job_id": "9a003c7c-f5ac-4f03-a888-3fa5f088a92f",
 		"node_name": "MergeData",
-		"item_id": "0361318c-24f2-4d6e-b223-eddc632ef2ab",
-		"attempts": "0",
-		"payload": {
-			"from_node": "CheckTeamCondition",
-			"prev_result": {
-				"feedback_type": "Security & User Experience Feedback",
-				"feedback_name": "Secure Connection and User Interface Issues",
-				"description": "Feedback regarding the secure connection status displayed while using Papago services and potential improvements or issues with the user interface.",
-				"team": "Product Management",
-				"team_email": "product.management@company.com"
-			},
-			"item_id": "0361318c-24f2-4d6e-b223-eddc632ef2ab"
-		},
-		"duration": "0.021970510482788086",
-		"exec_id": "3a1038b1-9c50-46d7-9ada-f243fdc77de4",
-		"status": "success",
-		"updated_at": "2025-11-20T04:11:54.176610+00:00",
-		"result": null
-	},
-	{
-		"instance_id": "c00621b2-5588-4898-b58b-2758de856dd5",
-		"job_id": "1b279729-27ce-4d32-bb23-63d18f376688",
-		"node_name": "MergeData",
-		"item_id": "0361318c-24f2-4d6e-b223-eddc632ef2ab",
-		"attempts": "0",
-		"payload": {
-			"from_node": "NaverTextAnalyze",
-			"prev_result": {
-				"problem": "The customer is asking for analysis of their feedback but not providing any specific comment to analyze.",
-				"solution": "In order to provide a meaningful analysis, the user needs to provide the actual customer feedback they want analyzed. Once provided, I can extract the problem and propose a solution as requested."
-			},
-			"item_id": "0361318c-24f2-4d6e-b223-eddc632ef2ab"
-		},
-		"duration": "21.10247278213501",
-		"exec_id": "0778df3e-1df4-4b19-b575-7b7e48be3654",
-		"status": "success",
-		"updated_at": "2025-11-20T04:11:54.177142+00:00",
+		"item_id": "2ca36d70-1539-4e50-99f2-8c449ba5be34",
+		"updated_at": "2025-11-22T04:16:07.839331+00:00",
 		"result": {
 			"client_email": "bao.tran@example.com",
 			"image": "https://www.linguise.com/wp-content/uploads/2025/07/FI_Is-Papago-safe-to-use-A-deep-dive-into-the-app_s-security-and-privacy-2048x853.png",
 			"feedback": "Excellent translation quality! Works great with Papago API.",
 			"date": "2025-11-02",
-			"feedback_type": "Security & User Experience Feedback",
-			"feedback_name": "Secure Connection and User Interface Issues",
-			"description": "Feedback regarding the secure connection status displayed while using Papago services and potential improvements or issues with the user interface.",
-			"team": "Product Management",
-			"team_email": "product.management@company.com",
-			"problem": "The customer is asking for analysis of their feedback but not providing any specific comment to analyze.",
-			"solution": "In order to provide a meaningful analysis, the user needs to provide the actual customer feedback they want analyzed. Once provided, I can extract the problem and propose a solution as requested."
-		}
+			"feedback_type": "Customer Feedback",
+			"feedback_name": "General Customer Feedback",
+			"description": "Feedback from users regarding their experience with the product.",
+			"team": "Customer Support",
+			"team_email": "support.tier1@company.com",
+			"problem": "The user requested for a specific output format but didn't provide any actual customer feedback to analyze.",
+			"solution": "In order to assist the user, I need to be provided with actual customer feedback text. Once that is given, I can then analyze it and present the problems and solutions in the required JSON format."
+		},
+		"status": "success",
+		"attempts": "0",
+		"payload": {
+			"from_node": "NaverTextAnalyze",
+			"prev_result": {
+				"problem": "The user requested for a specific output format but didn't provide any actual customer feedback to analyze.",
+				"solution": "In order to assist the user, I need to be provided with actual customer feedback text. Once that is given, I can then analyze it and present the problems and solutions in the required JSON format."
+			},
+			"item_id": "2ca36d70-1539-4e50-99f2-8c449ba5be34"
+		},
+		"exec_id": "365f4770-018f-4205-ba6f-0c723bfb3f63",
+		"duration": "0.025006771087646484"
 	},
 	{
-		"instance_id": "c00621b2-5588-4898-b58b-2758de856dd5",
-		"job_id": "333cf303-ad20-4233-bf40-f9f26c198468",
+		"instance_id": "7d1fb7e0-9aff-4303-91d9-4664ace0ebb1",
+		"job_id": "07a7bb49-9c3b-4dfc-a129-9178c7e8284c",
 		"node_name": "TeamEmail",
-		"item_id": "29595caa-772b-4aae-961b-6fd0d935463d",
+		"item_id": "f4b79ce8-5dc4-43df-a1ef-769cbf54069a",
+		"updated_at": "2025-11-22T04:16:07.866138+00:00",
+		"result": {
+			"status": "Email mocked successfully"
+		},
+		"status": "success",
 		"attempts": "0",
 		"payload": {
 			"from_node": "MergeData",
@@ -486,28 +360,59 @@
 				"feedback": "The AI-generated summaries are accurate but sometimes too brief.",
 				"date": "2025-11-01",
 				"feedback_type": "Feature Enhancement",
-				"feedback_name": "AI Summarizing Tool Feedback",
-				"description": "Improving the AI summarizing tool's performance and adding more capabilities based on user experience.",
+				"feedback_name": "Improving Summarization Accuracy",
+				"description": "Feedback suggesting improvements to enhance the accuracy of summaries generated by the AI tool.",
 				"team": "Product Management",
 				"team_email": "product.management@company.com",
-				"problem": "The user is asking for a structured analysis of their provided customer feedback, but no specific feedback was given to analyze.",
-				"solution": "In order to provide a proper response, I need actual customer feedback text from the user. Once that's provided, I can then extract the problem and solution from it."
+				"problem": "The user requested for a specific output format but didn't provide any actual feedback to analyze.",
+				"solution": "Instruct the user to provide the actual customer feedback they want analyzed, as no analysis can be performed without it."
 			},
-			"item_id": "29595caa-772b-4aae-961b-6fd0d935463d"
+			"item_id": "f4b79ce8-5dc4-43df-a1ef-769cbf54069a"
 		},
-		"duration": "0.1150217056274414",
-		"exec_id": "d50b99d4-5af9-4f7c-ac9d-fe76e9b9bb95",
-		"status": "success",
-		"updated_at": "2025-11-20T04:11:54.295496+00:00",
-		"result": {
-			"status": "Email mocked successfully"
-		}
+		"exec_id": "32f3d98d-ffd4-4d17-b150-a4b90336a638",
+		"duration": "0.0013964176177978516"
 	},
 	{
-		"instance_id": "c00621b2-5588-4898-b58b-2758de856dd5",
-		"job_id": "36bd9078-6246-4921-bb0d-079b1ae8ab8c",
+		"instance_id": "7d1fb7e0-9aff-4303-91d9-4664ace0ebb1",
+		"job_id": "6e4f6715-4aeb-45a5-a4ee-06b5189a5641",
+		"node_name": "TeamEmail",
+		"item_id": "2ca36d70-1539-4e50-99f2-8c449ba5be34",
+		"updated_at": "2025-11-22T04:16:07.876909+00:00",
+		"result": {
+			"status": "Email mocked successfully"
+		},
+		"status": "success",
+		"attempts": "0",
+		"payload": {
+			"from_node": "MergeData",
+			"prev_result": {
+				"client_email": "bao.tran@example.com",
+				"image": "https://www.linguise.com/wp-content/uploads/2025/07/FI_Is-Papago-safe-to-use-A-deep-dive-into-the-app_s-security-and-privacy-2048x853.png",
+				"feedback": "Excellent translation quality! Works great with Papago API.",
+				"date": "2025-11-02",
+				"feedback_type": "Customer Feedback",
+				"feedback_name": "General Customer Feedback",
+				"description": "Feedback from users regarding their experience with the product.",
+				"team": "Customer Support",
+				"team_email": "support.tier1@company.com",
+				"problem": "The user requested for a specific output format but didn't provide any actual customer feedback to analyze.",
+				"solution": "In order to assist the user, I need to be provided with actual customer feedback text. Once that is given, I can then analyze it and present the problems and solutions in the required JSON format."
+			},
+			"item_id": "2ca36d70-1539-4e50-99f2-8c449ba5be34"
+		},
+		"exec_id": "9db522e4-7268-4e5a-a0e9-c6a411b6c61c",
+		"duration": "0.0016009807586669922"
+	},
+	{
+		"instance_id": "7d1fb7e0-9aff-4303-91d9-4664ace0ebb1",
+		"job_id": "43927035-9299-429c-8c7f-e9b92c6dd882",
 		"node_name": "ClientEmail",
-		"item_id": "29595caa-772b-4aae-961b-6fd0d935463d",
+		"item_id": "f4b79ce8-5dc4-43df-a1ef-769cbf54069a",
+		"updated_at": "2025-11-22T04:16:07.882479+00:00",
+		"result": {
+			"status": "Email mocked successfully"
+		},
+		"status": "success",
 		"attempts": "0",
 		"payload": {
 			"from_node": "MergeData",
@@ -517,59 +422,28 @@
 				"feedback": "The AI-generated summaries are accurate but sometimes too brief.",
 				"date": "2025-11-01",
 				"feedback_type": "Feature Enhancement",
-				"feedback_name": "AI Summarizing Tool Feedback",
-				"description": "Improving the AI summarizing tool's performance and adding more capabilities based on user experience.",
+				"feedback_name": "Improving Summarization Accuracy",
+				"description": "Feedback suggesting improvements to enhance the accuracy of summaries generated by the AI tool.",
 				"team": "Product Management",
 				"team_email": "product.management@company.com",
-				"problem": "The user is asking for a structured analysis of their provided customer feedback, but no specific feedback was given to analyze.",
-				"solution": "In order to provide a proper response, I need actual customer feedback text from the user. Once that's provided, I can then extract the problem and solution from it."
+				"problem": "The user requested for a specific output format but didn't provide any actual feedback to analyze.",
+				"solution": "Instruct the user to provide the actual customer feedback they want analyzed, as no analysis can be performed without it."
 			},
-			"item_id": "29595caa-772b-4aae-961b-6fd0d935463d"
+			"item_id": "f4b79ce8-5dc4-43df-a1ef-769cbf54069a"
 		},
-		"duration": "0.10309362411499023",
-		"exec_id": "75b243b9-9129-43cb-b7bc-fce2d3b40148",
-		"status": "success",
-		"updated_at": "2025-11-20T04:11:54.296328+00:00",
-		"result": {
-			"status": "Email mocked successfully"
-		}
+		"exec_id": "4adbac47-8e34-4e04-9bdc-f56e6725b0d0",
+		"duration": "0.0028345584869384766"
 	},
 	{
-		"instance_id": "c00621b2-5588-4898-b58b-2758de856dd5",
-		"job_id": "a8e46484-6f5b-4aa5-adc5-91e7619728c0",
-		"node_name": "TeamEmail",
-		"item_id": "0361318c-24f2-4d6e-b223-eddc632ef2ab",
-		"attempts": "0",
-		"payload": {
-			"from_node": "MergeData",
-			"prev_result": {
-				"client_email": "bao.tran@example.com",
-				"image": "https://www.linguise.com/wp-content/uploads/2025/07/FI_Is-Papago-safe-to-use-A-deep-dive-into-the-app_s-security-and-privacy-2048x853.png",
-				"feedback": "Excellent translation quality! Works great with Papago API.",
-				"date": "2025-11-02",
-				"feedback_type": "Security & User Experience Feedback",
-				"feedback_name": "Secure Connection and User Interface Issues",
-				"description": "Feedback regarding the secure connection status displayed while using Papago services and potential improvements or issues with the user interface.",
-				"team": "Product Management",
-				"team_email": "product.management@company.com",
-				"problem": "The customer is asking for analysis of their feedback but not providing any specific comment to analyze.",
-				"solution": "In order to provide a meaningful analysis, the user needs to provide the actual customer feedback they want analyzed. Once provided, I can extract the problem and propose a solution as requested."
-			},
-			"item_id": "0361318c-24f2-4d6e-b223-eddc632ef2ab"
-		},
-		"duration": "0.10248780250549316",
-		"exec_id": "a719b58d-6fe0-47e7-9b41-5fff328cac4b",
-		"status": "success",
-		"updated_at": "2025-11-20T04:11:54.308593+00:00",
-		"result": {
-			"status": "Email mocked successfully"
-		}
-	},
-	{
-		"instance_id": "c00621b2-5588-4898-b58b-2758de856dd5",
-		"job_id": "d69283e1-42f7-499f-ab03-4934993232c8",
+		"instance_id": "7d1fb7e0-9aff-4303-91d9-4664ace0ebb1",
+		"job_id": "7d5e3d66-f7aa-41bd-80d3-6c080158db0e",
 		"node_name": "ClientEmail",
-		"item_id": "0361318c-24f2-4d6e-b223-eddc632ef2ab",
+		"item_id": "2ca36d70-1539-4e50-99f2-8c449ba5be34",
+		"updated_at": "2025-11-22T04:16:07.883647+00:00",
+		"result": {
+			"status": "Email mocked successfully"
+		},
+		"status": "success",
 		"attempts": "0",
 		"payload": {
 			"from_node": "MergeData",
@@ -578,22 +452,17 @@
 				"image": "https://www.linguise.com/wp-content/uploads/2025/07/FI_Is-Papago-safe-to-use-A-deep-dive-into-the-app_s-security-and-privacy-2048x853.png",
 				"feedback": "Excellent translation quality! Works great with Papago API.",
 				"date": "2025-11-02",
-				"feedback_type": "Security & User Experience Feedback",
-				"feedback_name": "Secure Connection and User Interface Issues",
-				"description": "Feedback regarding the secure connection status displayed while using Papago services and potential improvements or issues with the user interface.",
-				"team": "Product Management",
-				"team_email": "product.management@company.com",
-				"problem": "The customer is asking for analysis of their feedback but not providing any specific comment to analyze.",
-				"solution": "In order to provide a meaningful analysis, the user needs to provide the actual customer feedback they want analyzed. Once provided, I can extract the problem and propose a solution as requested."
+				"feedback_type": "Customer Feedback",
+				"feedback_name": "General Customer Feedback",
+				"description": "Feedback from users regarding their experience with the product.",
+				"team": "Customer Support",
+				"team_email": "support.tier1@company.com",
+				"problem": "The user requested for a specific output format but didn't provide any actual customer feedback to analyze.",
+				"solution": "In order to assist the user, I need to be provided with actual customer feedback text. Once that is given, I can then analyze it and present the problems and solutions in the required JSON format."
 			},
-			"item_id": "0361318c-24f2-4d6e-b223-eddc632ef2ab"
+			"item_id": "2ca36d70-1539-4e50-99f2-8c449ba5be34"
 		},
-		"duration": "0.10334014892578125",
-		"exec_id": "ce23d4c9-82e3-44d9-9924-685080de4200",
-		"status": "success",
-		"updated_at": "2025-11-20T04:11:54.315323+00:00",
-		"result": {
-			"status": "Email mocked successfully"
-		}
+		"exec_id": "05d61f57-6754-493b-af7f-2a7ea3144ce1",
+		"duration": "0.0021181106567382812"
 	}
 ]

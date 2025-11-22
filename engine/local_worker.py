@@ -18,11 +18,11 @@ import time
 import uuid
 from typing import Any, Dict, List, Optional
 
-from .utils.base import load_workflow_from_database
+from engine.utils.base import load_workflow_from_database
 
-from .helpers.logger import logger
-from .helpers import redis as helpers_redis
-from .helpers.redis import (
+from engine.helpers.logger import logger
+from engine.helpers import redis as helpers_redis
+from engine.helpers.redis import (
     init_redis,
     claim_task_redis,
     init_task_meta,
@@ -31,14 +31,14 @@ from .helpers.redis import (
     set_task_success,
     set_task_failed,
 )
-from .handlers.base import (
+from engine.handlers import (
     handler_callapi,
     handler_datatransform,
     handler_if,
-    handler_email,
+    handler_output,
     handler_trigger,
 )
-from .configs.base import (
+from engine.configs.base import (
     MAIN_QUEUE,
     PUBSUB_PREFIX,
     MAX_CONCURRENCY,
@@ -240,9 +240,6 @@ async def handle_job_raw(raw: str):
             # decide handler based on workflow definition if node exists; else fallback heuristics
             node_def = node_by_name.get(node_name)
             payload = job.get("payload", {}) or {}
-            # print("Payload for job:", payload)
-            # ensure each job has an item_id to group partials for merges
-            # prefer explicit payload.item_id, else use job.job_id, else exec_id
 
             # merge node parameters into payload for handler usage
             if node_def:
@@ -261,7 +258,9 @@ async def handle_job_raw(raw: str):
 
             # select handler
             if ntype == "ai-processing":
-                coro = handler_callapi({"payload": payload, "subtype": subtype})
+                coro = handler_callapi(
+                    {"payload": payload, "subtype": subtype, "job_id": job_id}
+                )
             elif ntype == "data-transform":
                 coro = handler_datatransform(
                     {
@@ -270,12 +269,15 @@ async def handle_job_raw(raw: str):
                         "instance_id": instance_id,
                         "node_name": node_name,
                         "sources_by_target": sources_by_target,
+                        "job_id": job_id,
                     }
                 )
             elif ntype == "control" and subtype == "if":
-                coro = handler_if({"payload": payload})
+                coro = handler_if({"payload": payload, "job_id": job_id})
             elif ntype == "output" and subtype == "mail-writer":
-                coro = handler_email({"payload": payload, "job_id": job_id})
+                coro = handler_output(
+                    {"payload": payload, "subtype": subtype, "job_id": job_id}
+                )
             elif node_name == "EndNode":
                 # special end node handler: just return prev_result
                 coro = asyncio.sleep(0, result=payload.get("prev_result", {}))
@@ -285,6 +287,9 @@ async def handle_job_raw(raw: str):
 
             timeout = float(payload.get("timeout", DEFAULT_TASK_TIMEOUT))
             result = await asyncio.wait_for(coro, timeout=timeout)
+            if result is None:
+                raise ValueError("Handler returned None result; invalid")
+                return
             end_ts = time.time()
             duration = float(end_ts - start_ts)
             logger.info(
@@ -305,9 +310,7 @@ async def handle_job_raw(raw: str):
             # )
 
         except asyncio.TimeoutError:
-            await set_task_failed(
-                instance_id, job_id, node_name, exec_id, "timeout", workflow_id
-            )
+            await set_task_failed(instance_id, job_id, node_name, exec_id, "timeout")
             end_ts = time.time()
             logger.error(
                 "Task timeout after %.1fs for %s.%s.%s",
@@ -318,9 +321,7 @@ async def handle_job_raw(raw: str):
             )
             return
         except Exception as e:
-            await set_task_failed(
-                instance_id, job_id, node_name, exec_id, str(e), workflow_id
-            )
+            await set_task_failed(instance_id, job_id, node_name, exec_id, str(e))
             end_ts = time.time()
             logger.error(
                 "Task error after %.1fs for %s.%s.%s: %s",

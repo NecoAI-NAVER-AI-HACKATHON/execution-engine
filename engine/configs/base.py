@@ -1,7 +1,10 @@
 import os
+from dotenv import load_dotenv
+
+load_dotenv()
 
 # ---------------- Config ----------------
-REDIS_DSN = os.getenv("REDIS_DSN", "redis://localhost:6379/1")
+REDIS_DSN = os.getenv("REDIS_URL", "redis://localhost:6379/1")
 WORKFLOW_FILE = os.getenv("WORKFLOW_FILE", "workflow.json")
 
 MAIN_QUEUE = "queue:main"
@@ -15,3 +18,11 @@ BRPOP_TIMEOUT = int(os.getenv("BRPOP_TIMEOUT", "5"))
 BASE_BACKOFF_SECONDS = float(os.getenv("BASE_BACKOFF_SECONDS", "2"))
 MAX_BACKOFF_SECONDS = float(os.getenv("MAX_BACKOFF_SECONDS", "60"))
 DEFAULT_TASK_TIMEOUT = float(os.getenv("DEFAULT_TASK_TIMEOUT", "60"))
+
+# Google Sheets API Config
+PROJECT_ID = os.getenv("PROJECT_ID", "")
+PRIVATE_KEY_ID = os.getenv("PRIVATE_KEY_ID", "")
+PRIVATE_KEY = os.getenv("PRIVATE_KEY")
+CLIENT_EMAIL = os.getenv("CLIENT_EMAIL", "")
+CLIENT_ID = os.getenv("CLIENT_ID", "")
+CLIENT_X509_CERT_URL = os.getenv("CLIENT_X509_CERT_URL", "")
