@@ -12,7 +12,7 @@ from pathlib import Path
 import redis.asyncio as aioredis
 
 from .logger import logger
-from ..configs.base import REDIS_DSN
+from ..configs.base import REDIS_URL
 from ..helpers.database_client import PostgresClient
 
 load_dotenv()
@@ -73,7 +73,7 @@ def close_db_client() -> None:
 
 def init_redis():
     global redis
-    redis = aioredis.from_url(REDIS_DSN, encoding="utf-8", decode_responses=True)
+    redis = aioredis.from_url(REDIS_URL, encoding="utf-8", decode_responses=True)
 
 
 # task claim key to ensure only one worker executes a task

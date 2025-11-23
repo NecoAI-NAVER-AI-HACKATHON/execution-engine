@@ -10,3 +10,6 @@ __pycache__/
 tmp/
 
 mock_emails/
+
+.venv/
+engine/configs/neco-ai.json
