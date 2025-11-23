@@ -211,46 +211,46 @@ class PostgresClient:
                 self._pool.putconn(conn)
 
 
-if __name__ == "__main__":
-    # Minimal demonstration (edit DSN to match your local environment)
-    import os
-    from dotenv import load_dotenv
+# if __name__ == "__main__":
+#     # Minimal demonstration (edit DSN to match your local environment)
+#     import os
+#     from dotenv import load_dotenv
 
-    load_dotenv()
+#     load_dotenv()
 
-    '''
-	os.getenv vs os.environ.get:
-	os.getenv is a method provided by the os module to get an environment variable's value.
-	os.environ.get is a method to get an environment variable's value from the os.environ dictionary.
-	Both are used to access environment variables, but os.getenv is a bit more concise and is the preferred way in most cases.
-	'''
-    HOST = os.getenv("DB_HOST")
-    PORT = os.getenv("DB_PORT")
-    USER = os.getenv("DB_USER")
-    PASSWORD = os.getenv("DB_PASSWORD")
-    ENGINE = os.getenv("DB_ENGINE")
-    NAME = os.getenv("DB_NAME")
-    DSN = f"{ENGINE}://{USER}:{PASSWORD}@{HOST}:{PORT}/{NAME}"
-    if not DSN:
-        print(
-            "No DSN provided via NECO_DB_DSN environment variable; example will exit."
-        )
-    else:
-        client = PostgresClient(dsn=DSN)
-        try:
-            print("Testing connection: fetching version...")
-            version = client.fetchone("SELECT version();")
-            print("Postgres version:", version)
-            print("Select all from table systems")
-            rows = client.fetchall("SELECT * FROM systems;")
-            for row in rows:
-                print(row)
-            systemid = "ab9d7305-d11a-419e-8216-f1727534adb7"
-            print(
-                f"Select column system_json in table system_execution by id={systemid}"
-            )
-            system = client.fetchone(
-                "SELECT system_json FROM system_execution WHERE id = %s;", (systemid,)
-            )
-        finally:
-            client.close()
+#     '''
+# 	os.getenv vs os.environ.get:
+# 	os.getenv is a method provided by the os module to get an environment variable's value.
+# 	os.environ.get is a method to get an environment variable's value from the os.environ dictionary.
+# 	Both are used to access environment variables, but os.getenv is a bit more concise and is the preferred way in most cases.
+# 	'''
+#     HOST = os.getenv("DB_HOST")
+#     PORT = os.getenv("DB_PORT")
+#     USER = os.getenv("DB_USER")
+#     PASSWORD = os.getenv("DB_PASSWORD")
+#     ENGINE = os.getenv("DB_ENGINE")
+#     NAME = os.getenv("DB_NAME")
+#     DSN = f"{ENGINE}://{USER}:{PASSWORD}@{HOST}:{PORT}/{NAME}"
+#     if not DSN:
+#         print(
+#             "No DSN provided via NECO_DB_DSN environment variable; example will exit."
+#         )
+#     else:
+#         client = PostgresClient(dsn=DSN)
+#         try:
+#             print("Testing connection: fetching version...")
+#             version = client.fetchone("SELECT version();")
+#             print("Postgres version:", version)
+#             print("Select all from table systems")
+#             rows = client.fetchall("SELECT * FROM systems;")
+#             for row in rows:
+#                 print(row)
+#             systemid = "ab9d7305-d11a-419e-8216-f1727534adb7"
+#             print(
+#                 f"Select column system_json in table system_execution by id={systemid}"
+#             )
+#             system = client.fetchone(
+#                 "SELECT system_json FROM system_execution WHERE id = %s;", (systemid,)
+#             )
+#         finally:
+#             client.close()

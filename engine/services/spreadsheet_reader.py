@@ -2,14 +2,20 @@ from googleapiclient.discovery import build
 from google.oauth2 import service_account
 from typing import List, Optional
 
+from engine.configs.base import (
+    PROJECT_ID,
+    PRIVATE_KEY_ID,
+    PRIVATE_KEY,
+    CLIENT_EMAIL,
+    CLIENT_ID,
+    CLIENT_X509_CERT_URL,
+)
 
-# Default configuration values (kept from original file)
 DEFAULT_SERVICE_ACCOUNT_FILE = 'engine/configs/neco-ai.json'
 DEFAULT_SCOPES = ['https://www.googleapis.com/auth/spreadsheets.readonly']
-# DEFAULT_SPREADSHEET_ID = '1-d0xBvl9JsT3cu6WlEMF3vmymVKn5SO339g0zLZ3moQ'
 
 
-class FileReaderClient:
+class SpreadSheetReaderClient:
     """Simple Google Sheets reader client.
 
     Wraps the minimal auth/build and provides convenience methods to fetch
@@ -28,8 +34,22 @@ class FileReaderClient:
         self.spreadsheet_id = spreadsheet_id
 
         # Initialize credentials and sheets API client
-        self._creds = service_account.Credentials.from_service_account_file(
-            self.service_account_file, scopes=self.scopes
+        cred_info = {
+            "type": "service_account",
+            "project_id": PROJECT_ID,
+            "private_key_id": PRIVATE_KEY_ID,
+            "private_key": PRIVATE_KEY,
+            "client_email": CLIENT_EMAIL,
+            "client_id": CLIENT_ID,
+            "auth_uri": "https://accounts.google.com/o/oauth2/auth",
+            "token_uri": "https://oauth2.googleapis.com/token",
+            "auth_provider_x509_cert_url": "https://www.googleapis.com/oauth2/v1/certs",
+            "client_x509_cert_url": CLIENT_X509_CERT_URL,
+            "universe_domain": "googleapis.com",
+        }
+
+        self._creds = service_account.Credentials.from_service_account_info(
+            cred_info, scopes=self.scopes
         )
         self._service = build('sheets', 'v4', credentials=self._creds)
         self._sheet = self._service.spreadsheets()
@@ -85,14 +105,3 @@ class FileReaderClient:
             result.append(row_dict)
 
         return result
-
-
-# if __name__ == '__main__':
-#     # Minimal example usage; only runs when this file is executed directly.
-#     client = FileReaderClient()
-#     try:
-#         json_data = client.parse2json("FEEDBACKS")
-#         print(json_data)
-#         print(f"Parsed {len(json_data)} JSON object(s)")
-#     except Exception as e:
-#         print(f"Error fetching spreadsheet values: {e}")

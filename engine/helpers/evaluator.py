@@ -4,58 +4,6 @@ from typing import Any, Dict
 import re
 import operator
 
-# ALLOWED_AST_NODES = {
-#     "Expression",
-#     "BoolOp",
-#     "BinOp",
-#     "UnaryOp",
-#     "Compare",
-#     "Call",
-#     "Name",
-#     "Load",
-#     "Constant",
-#     "And",
-#     "Or",
-#     "Not",
-#     "Eq",
-#     "NotEq",
-#     "Lt",
-#     "LtE",
-#     "Gt",
-#     "GtE",
-#     "Add",
-#     "Sub",
-#     "Mult",
-#     "Div",
-#     "Mod",
-#     "Pow",
-#     "USub",
-#     "UAdd",
-#     "List",
-#     "Tuple",
-#     "Dict",
-# }
-
-
-# def _validate_ast(node: ast.AST):
-#     nodename = type(node).__name__
-#     if nodename not in ALLOWED_AST_NODES:
-#         raise ValueError(f"Disallowed AST node: {nodename}")
-#     for child in ast.iter_child_nodes(node):
-#         _validate_ast(child)
-
-
-# def safe_eval(expr: str, ctx: Dict[str, Any]) -> Any:
-#     """Evaluate expression safely (limited AST)."""
-#     try:
-#         parsed = ast.parse(expr, mode="eval")
-#     except SyntaxError as e:
-#         raise ValueError(f"Invalid expression syntax: {e}")
-#     _validate_ast(parsed)
-#     code = compile(parsed, filename="<safe_eval>", mode="eval")
-#     return eval(code, {"__builtins__": {}}, ctx)
-
-
 # ------------- operators -------------
 OPERATORS = {
     "==": operator.eq,

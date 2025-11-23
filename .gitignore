@@ -13,3 +13,4 @@ mock_emails/
 
 .venv/
 engine/configs/neco-ai.json
+task_logs.json

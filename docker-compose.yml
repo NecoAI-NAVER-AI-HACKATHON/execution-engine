@@ -29,7 +29,7 @@ services:
       - ./:/app
     
     # Lệnh chạy chính
-    command: ["python", "-m", "engine.local_worker"]
+    command: ["python", "main.py"]
     
     # --- CÁC PHẦN QUAN TRỌNG KHÔNG ĐƯỢC BỎ ---
     depends_on:

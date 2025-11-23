@@ -24,4 +24,4 @@ COPY . .
 
 # Mặc định chạy module dạng package
 # (docker-compose có thể override command)
-CMD ["python", "-m", "engine.local_worker"]
+CMD ["python", "main.py"]
