@@ -1,7 +1,9 @@
 from typing import Any, Dict
 
+from engine.helpers.logger import logger
 from engine.services.ai_api_caller import ImageAnalyzer
 from engine.utils.extract import extract_key_from_object_input
+from engine.utils.init_object import init_none_dict_from_object_definition
 from engine.utils.inject import advance_inject_data
 
 
@@ -14,6 +16,7 @@ async def handler_callapi_image_analyze(
     system = payload.get("system", "")
     prompt = payload.get("prompt", "")
     input_schema = payload.get("inputSchema", {}) or {}
+    output_schema = payload.get("outputSchema", {}) or {}
     prev_result = payload.get("prev_result", {}) or {}
     if not url:
         raise ValueError("CallAPI missing url in payload")
@@ -37,9 +40,11 @@ async def handler_callapi_image_analyze(
                 # }
                 # await asyncio.sleep(0.5)
                 if "error" in result:
-                    raise RuntimeError(f"Image analysis error: {result['error']}")
+                    logger.error(f"Image analysis error: {result['error']}")
+                    return init_none_dict_from_object_definition(output_schema)
                 else:
                     return result
             except Exception as e:
-                raise RuntimeError(f"Image analysis failed: {e}")
+                logger.error(f"Image analysis failed: {e}")
+                return init_none_dict_from_object_definition(output_schema)
     raise ValueError("No valid input key found for image analysis")

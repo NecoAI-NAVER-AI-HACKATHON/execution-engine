@@ -10,3 +10,5 @@ __pycache__/
 tmp/
 
 mock_emails/
+
+task_logs.json

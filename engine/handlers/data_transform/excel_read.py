@@ -24,4 +24,5 @@ async def handler_datatransform_excel_read(job: Dict[str, Any]) -> List[Dict[str
                     row[k] = v.isoformat()
         return rows
     except Exception as e:
-        print(f"Error fetching spreadsheet values: {e}")
+        logger.error(f"Error fetching spreadsheet values: {e}")
+        return []

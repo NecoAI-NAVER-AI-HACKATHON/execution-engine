@@ -5,8 +5,7 @@ from engine.handlers.data_transform.merge import handler_datatransform_merge
 from engine.handlers.data_transform.split import handler_datatransform_split
 
 
-async def handler_datatransform(job: Dict[str, Any]) -> Dict[str, Any]:
-    subtype = job.get("subtype")
+async def handler_datatransform(job: Dict[str, Any], subtype: str) -> Dict[str, Any]:
     if subtype == "excel-read":
         return await handler_datatransform_excel_read(job)
     if subtype == "split":

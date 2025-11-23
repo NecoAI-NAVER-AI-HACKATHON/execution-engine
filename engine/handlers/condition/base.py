@@ -38,4 +38,9 @@ async def handler_if(job: Dict[str, Any]) -> Dict[str, Any]:
     except Exception as e:
         print("Rule:", rule)
         print("Prev result:", prev_result)
-        raise RuntimeError(f"Condition evaluation error: {e}")
+        logger.error(f"Condition evaluation error: {e}")
+        return {
+            "chosen": "EndNode",
+            "condition_result": False,
+            "passed_result": prev_result,
+        }

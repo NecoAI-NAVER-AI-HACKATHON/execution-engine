@@ -6,9 +6,8 @@ from engine.services.ai_api_caller import ClovaStudioClient
 from engine.helpers.logger import logger
 
 
-async def handler_callapi(job: Dict[str, Any]) -> Dict[str, Any]:
-    job_id = job.get("id", "")
-    subtype = job.get("subtype", "")
+async def handler_callapi(job: Dict[str, Any], subtype: str) -> Dict[str, Any]:
+    job_id = job.get("job_id", "unknown")
     payload = job.get("payload", {}) or {}
     url = payload.get("url", "")
     credentials = payload.get("credentials", {}) or {}

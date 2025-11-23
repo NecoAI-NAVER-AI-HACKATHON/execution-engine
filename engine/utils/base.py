@@ -2,33 +2,23 @@ import os
 from dotenv import load_dotenv
 from typing import Any, Dict, List
 
+from engine.helpers.logger import logger
 from engine.helpers.database_client import PostgresClient
 
 load_dotenv()
 
 
-def load_workflow_from_database(workflow_id: str) -> Dict[str, Any]:
-    HOST = os.getenv("DB_HOST")
-    PORT = os.getenv("DB_PORT")
-    USER = os.getenv("DB_USER")
-    PASSWORD = os.getenv("DB_PASSWORD")
-    ENGINE = os.getenv("DB_ENGINE")
-    NAME = os.getenv("DB_NAME")
-    DSN = f"{ENGINE}://{USER}:{PASSWORD}@{HOST}:{PORT}/{NAME}"
-    if not DSN:
-        print(
-            "No DSN provided via NECO_DB_DSN environment variable; example will exit."
+def load_workflow_from_database(
+    db_client: PostgresClient, workflow_id: str
+) -> Dict[str, Any]:
+    try:
+        workflow = db_client.fetchone(
+            "SELECT system_json FROM system_execution WHERE id = %s;",
+            (workflow_id,),
         )
-    else:
-        client = PostgresClient(dsn=DSN)
-        try:
-            system = client.fetchone(
-                "SELECT system_json FROM system_execution WHERE id = %s;",
-                (workflow_id,),
-            )
-        finally:
-            client.close()
-    wf = system[0] if system else None
+    except Exception as e:
+        raise RuntimeError(f"Failed to load workflow from database: {e}")
+    wf = workflow[0] if workflow else None
     # build helper maps
     nodes = {n["name"]: n for n in wf.get("nodes", [])}
     # parse connections: workflow.json format uses connections array of objects with "main" arrays etc.
@@ -47,7 +37,7 @@ def load_workflow_from_database(workflow_id: str) -> Dict[str, Any]:
     for s, tgts in conn_map.items():
         for t in tgts:
             rev.setdefault(t, []).append(s)
-    print("Successfully loaded workflow from database.")
+    logger.info("Successfully loaded workflow from database.")
     return {
         "raw": wf,
         "nodes": nodes,
@@ -56,8 +46,9 @@ def load_workflow_from_database(workflow_id: str) -> Dict[str, Any]:
     }
 
 
-if __name__ == "__main__":
-    # Minimal demonstration (edit workflow_id to match your local environment)
-    workflow_id = "ab9d7305-d11a-419e-8216-f1727534adb7"
-    workflow = load_workflow_from_database(workflow_id)
-    print(workflow)
+# if __name__ == "__main__":
+#     # Minimal demonstration (edit workflow_id to match your local environment)
+#     workflow_id = "ab9d7305-d11a-419e-8216-f1727534adb7"
+#     db_client = PostgresClient(dsn="your_dsn_here")  # Replace with your actual DSN
+#     workflow = load_workflow_from_database(db_client, workflow_id)
+#     print(workflow)

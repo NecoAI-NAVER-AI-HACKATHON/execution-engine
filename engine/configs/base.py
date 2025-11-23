@@ -4,8 +4,18 @@ from dotenv import load_dotenv
 load_dotenv()
 
 # ---------------- Config ----------------
-REDIS_DSN = os.getenv("REDIS_URL", "redis://localhost:6379/1")
+REDIS_HOST = os.getenv("REDIS_HOST", "unknown_host")
+REDIS_PORT = int(os.getenv("REDIS_PORT", "6379"))
+REDIS_DB = int(os.getenv("REDIS_DB", "1"))
+REDIS_DSN = f"redis://{REDIS_HOST}:{REDIS_PORT}/{REDIS_DB}"
 WORKFLOW_FILE = os.getenv("WORKFLOW_FILE", "workflow.json")
+HOST = os.getenv("DB_HOST")
+PORT = os.getenv("DB_PORT")
+USER = os.getenv("DB_USER")
+PASSWORD = os.getenv("DB_PASSWORD")
+ENGINE = os.getenv("DB_ENGINE")
+NAME = os.getenv("DB_NAME")
+POSTGRES_DSN = f"{ENGINE}://{USER}:{PASSWORD}@{HOST}:{PORT}/{NAME}"
 
 MAIN_QUEUE = "queue:main"
 DELAYED_ZSET = "queue:delayed"

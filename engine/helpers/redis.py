@@ -302,6 +302,7 @@ async def set_task_success(
     instance_id: str,
     job_id: str,
     node_name: str,
+    item_id: Optional[str],
     exec_id: str,
     result: Dict[str, Any],
     duration: float,
@@ -328,15 +329,6 @@ async def set_task_success(
         },
     )
     success_task = await get_task_meta(instance_id, job_id, node_name)
-    # get instance id, job id, node name from key of success_task
-    splited = key.split(":")
-    instance_id = splited[1]
-    job_id = splited[2]
-    node_name = splited[3]
-    # get item_id in payload if exists
-    payload = success_task.get("payload") or {}
-    if payload:
-        item_id = payload.get("item_id") or ""
     task_log_record = {
         "instance_id": instance_id,
         "job_id": job_id,
